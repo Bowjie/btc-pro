@@ -109,3 +109,4 @@ read every area file.
 | 2026-12-08 | [2026-12-08-status-connecting-offline](change-request/2026-12-08-status-connecting-offline.md) | changed DATA-8 |
 | 2026-12-08 | [2026-12-08-ind2-forming-period](change-request/2026-12-08-ind2-forming-period.md) | changed IND-2 |
 | 2026-12-08 | [2026-12-08-soft-ui-and-indicator-hints](change-request/2026-12-08-soft-ui-and-indicator-hints.md) | changed CONF-6 |
+| 2026-12-09 | [2026-12-09-conf6-cycle-indicators](change-request/2026-12-09-conf6-cycle-indicators.md) | changed CONF-6 |

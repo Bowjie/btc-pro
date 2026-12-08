@@ -115,7 +115,7 @@ Edge & error cases:
 
 ### CONF-6 — How to read each indicator
 Source: §4.4
-Changed by: CR 2026-12-08-soft-ui-and-indicator-hints.md
+Changed by: CR 2026-12-08-soft-ui-and-indicator-hints.md, CR 2026-12-09-conf6-cycle-indicators.md
 Actor / preconditions: the owner; the indicator list is shown.
 Behaviour:
 - Every indicator row has an info control.
@@ -130,7 +130,9 @@ Behaviour:
 - **Full note.** Clicking the info control, or pressing Enter or Space on it, opens a note with four parts: what
   the indicator measures and its parameters, how its state or note is decided, its known weakness, and a link to its
   source.
-  - The weakness text for the cycle indicators says that they are fitted to a small number of past tops.
+  - The weakness text for the cycle indicators says that they are fitted to a small number of past tops. These are
+    Pi Cycle Top, the 2-Year MA Multiplier, the Mayer Multiple, the MVRV Z-score and the Golden Ratio Multiplier.
+    Fear & Greed, a sentiment index, is not one of them.
   - The Pi Cycle Top note says that it did not fire at the November 2021 high or in the 2024–25 rally.
 - The panel carries one general line: "No indicator set guarantees results."
 Acceptance:

@@ -38,6 +38,9 @@ A chunk is a whole phase of the feature (2 to 4 per feature), so it holds severa
 5. **Source failures** (§6): block each source in turn (Bitstamp REST with and without a cache, the WebSocket,
    alternative.me, Bitview, mempool.space) and check the behaviour in the "If it fails" column, the status label,
    the source list and Retry.
+   - **Also confirm O1 from chunk 02's Outcome.** Offline with a cache, push a live trade. Check whether the
+     header, the indicator states, and the 1W forming candle with its legend all show the same price. A mismatch
+     is a defect in chunk 00's forming-candle code; it becomes `03b` under WORKFLOW's rules.
 6. **Network loss and recovery**: go offline for more than 60 seconds, check Stale and the stale line of the
    confluence panel, come back online, and check that the forming candle is re-synced and the status returns to
    Live.
