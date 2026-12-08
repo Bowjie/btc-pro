@@ -303,8 +303,8 @@ export const INDICATOR_NOTES: Record<IndicatorId, IndicatorNote> = {
     weakness:
       'Its multiples are fitted to a small number of past tops, which were matched to the lines in hindsight. It shares its 350-day line with Pi Cycle Top, so it adds little independent evidence.',
     source: {
-      href: 'https://www.bitcoinmagazinepro.com/charts/golden-ratio-multiplier/',
-      label: 'Bitcoin Magazine Pro: Golden Ratio Multiplier',
+      href: 'https://www.lookintobitcoin.com/charts/golden-ratio-multiplier/',
+      label: 'Look Into Bitcoin: Golden Ratio Multiplier',
     },
   },
   'power-law': {

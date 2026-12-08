@@ -401,6 +401,40 @@ The main session's greps found:
 | QA round 2 | Used for the low fixes D1 to D3 and O4 | Close after round 1 | Cheap and visible at full zoom-out; two rounds were still unused |
 | Spot review after the QA fixes | R2 re-reviewed the halving-primitive move | Go straight to QA | It was a structural change made after the review loop |
 
+### Owner decisions at close (2026-12-09)
+
+The owner reviewed the open points and chose the recommended option for each.
+
+1. **Golden Ratio source: verify, then record.**
+   - A `researcher` agent found that `bitcoinmagazinepro.com` now answers with a 301 redirect, for the whole domain,
+     to `https://www.lookintobitcoin.com/charts/golden-ratio-multiplier/`. That page is Philip Swift's live chart.
+   - The note's link and label now point at that page: "Look Into Bitcoin: Golden Ratio Multiplier", in
+     `indicator-notes.ts`.
+   - Both sources are recorded in `docs/research/btc-indicators-and-chart-libraries.md`, checked 2026-12-09.
+   - Swift's original Medium article (2019-06-17) returned 403 to the automated fetch. If it opens in a browser, it
+     would be the better link.
+2. **Which notes carry "fitted to past tops": keep the app as built, and clarify the docs.**
+   - The doc-only CR `docs/change-request/2026-12-09-conf6-cycle-indicators.md` names the five indicators: Pi Cycle
+     Top, the 2-Year MA Multiplier, the Mayer Multiple, the MVRV Z-score and the Golden Ratio Multiplier. Fear &
+     Greed is left out.
+   - It is implemented and docs-synced: CONF-6 has a second `Changed by:` CR, and the index change log has a new
+     row.
+3. **O1: left to chunk 03.**
+   - Step 5 of `03-app-wide-verification.md` now asks chunk 03 to confirm O1.
+   - A mismatch becomes `03b`.
+4. **Deviations from the mockup: all four kept as built.**
+   - the full note aligned with its row;
+   - the RSI flag on a second line;
+   - the wedge-shaped bridge;
+   - halving labels that move up or are dropped.
+5. **Accepted as built**, with no change:
+   - the bundle size;
+   - the "Live" line while Connecting;
+   - O3;
+   - the Escape order.
+
+   Q13 and Q14 are closed.
+
 ### Notes for later chunks
 
 - **Bitstamp traffic:** keep it low. Serve REST from fixtures, as chunks 00 to 02 did.

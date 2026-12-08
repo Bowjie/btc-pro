@@ -78,6 +78,15 @@ each bar's last daily close.
 | Golden Ratio Multiplier | SMA(350) × 1.6, 2, 3, 5, 8, 13, 21 | Overlay | Shares the 350-day line with Pi Cycle; tops assigned in hindsight (C) |
 | Power-law trend | log10(price) = −16.509 + 5.690 × log10(days since 2009-01-03) | Overlay | Contested statistically; coefficients from a community script (C); no verified source for corridor bands |
 
+Golden Ratio Multiplier sources (checked 2026-12-09):
+
+- **App link**: https://www.lookintobitcoin.com/charts/golden-ratio-multiplier/ — live chart on Look Into Bitcoin,
+  Philip Swift's site. https://www.bitcoinmagazinepro.com/charts/golden-ratio-multiplier/ answers 301 to this URL.
+  Page title "The Golden Ratio Multiplier | Look Into Bitcoin" (V); the chart is client-rendered and was not read.
+- **Original**: https://medium.com/@positivecrypto/the-golden-ratio-multiplier-c2567401e12a — Philip Swift, "The
+  Golden Ratio Multiplier", Medium, 2019-06-17. Returned 403 to an automated fetch; date and method from a TradingView
+  repost that links to it (C).
+
 ### Considered and rejected
 
 - **EMA ribbon**: many lines carrying one piece of information; duplicates the moving averages above.
