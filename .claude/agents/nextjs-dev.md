@@ -2,6 +2,7 @@
 name: nextjs-dev
 description: Next.js Developer. Use instead of `frontend` when the web client is Next.js, for building or changing pages, layouts, server and client components, routing, data fetching, and API integration. Delegate only after the mockups in docs/design-system/ are in place and the API is available.
 model: inherit
+effort: high
 color: cyan
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills:

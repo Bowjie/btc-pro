@@ -2,6 +2,7 @@
 name: dba
 description: Database Administrator. Use for designing or changing the data model — schema, migrations, indexes, constraints, seed data, and schema documentation. This runs first in the database-first workflow, before the backend agent.
 model: inherit
+effort: high
 color: yellow
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---

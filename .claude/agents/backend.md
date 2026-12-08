@@ -2,6 +2,7 @@
 name: backend
 description: Backend Developer. Use for building or changing the server-side API — routes, controllers, services, repositories, validation schemas, auth plugins. Delegate after the database schema exists.
 model: inherit
+effort: high
 color: green
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---

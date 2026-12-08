@@ -2,6 +2,7 @@
 name: security-penetration
 description: Security Penetration Tester. Use for authorized security assessment of this project's own code and locally running app — OWASP Top 10 review, auth/session testing, injection, secrets exposure, dependency vulnerabilities — producing a findings report. Does not fix code and never targets external systems.
 model: inherit
+effort: xhigh
 color: red
 tools: Read, Glob, Grep, Bash, Write, mcp__plugin_playwright_playwright__*
 ---

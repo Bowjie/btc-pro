@@ -2,6 +2,7 @@
 name: frontend
 description: Frontend Developer. Use for building or changing the client application — pages, components, routing, state, API integration, charts. Delegate only after the mockups in docs/design-system/ are in place and the API is available.
 model: inherit
+effort: high
 color: cyan
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills:

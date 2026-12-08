@@ -2,6 +2,7 @@
 name: qa-engineer
 description: QA Engineer. Use to verify the app against the functionality docs — launch it and drive it in a real browser (Playwright) or on a simulator/emulator (Maestro), write and run end-to-end tests, reproduce reported bugs — and report pass/fail with evidence.
 model: inherit
+effort: high
 color: orange
 tools: Read, Write, Edit, Glob, Grep, Bash, mcp__plugin_playwright_playwright__*
 skills:

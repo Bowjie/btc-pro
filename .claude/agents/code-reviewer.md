@@ -2,6 +2,7 @@
 name: code-reviewer
 description: Code Reviewer. Use to review a diff, a set of files, or a whole module for bugs, code smells, security issues, and simplification opportunities. Read-only — it reports findings, it does not fix them.
 model: inherit
+effort: high
 color: purple
 tools: Read, Glob, Grep, Bash
 skills:

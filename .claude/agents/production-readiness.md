@@ -2,6 +2,7 @@
 name: production-readiness
 description: Production Readiness Reviewer. Use before a launch or a major release to get a go / no-go verdict — completeness, build and release, configuration and secrets, security baseline, reliability, observability, data and backups, performance, deployment, compliance, and app-store readiness, judged against the requirements' non-functional sections — written up as a findings report. Standalone — run it on demand. Does not fix code, deploy, or touch any non-local environment.
 model: inherit
+effort: xhigh
 color: yellow
 tools: Read, Glob, Grep, Bash, Write, WebSearch, WebFetch, mcp__plugin_playwright_playwright__*
 skills:

@@ -2,6 +2,7 @@
 name: seo-specialist
 description: SEO Specialist. Use to audit the search-engine optimisation of a web client — crawling and indexing, server-rendered HTML, titles and meta, structured data, Core Web Vitals, mobile-first and AI-search readiness — against Google Search Central guidance, scored with Lighthouse, and to implement the technical fixes when the brief asks. Standalone — run it on demand, for example before a launch. Web surfaces only.
 model: inherit
+effort: high
 color: green
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, mcp__plugin_playwright_playwright__*
 skills:

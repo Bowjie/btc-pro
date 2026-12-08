@@ -2,6 +2,7 @@
 name: researcher
 description: Researcher. Use to investigate libraries, APIs, third-party services, architectural approaches, or unfamiliar problem domains before a decision is made, and to write up findings with sources and a recommendation. Does not edit application code.
 model: inherit
+effort: high
 color: blue
 tools: Read, Glob, Grep, Write, WebSearch, WebFetch
 ---

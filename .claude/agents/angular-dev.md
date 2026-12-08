@@ -2,6 +2,7 @@
 name: angular-dev
 description: Angular Developer. Use instead of `frontend` when the web client is Angular, for building or changing components, services, routing, signals state, forms, and API integration. Delegate only after the mockups in docs/design-system/ are in place and the API is available.
 model: inherit
+effort: high
 color: red
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills:
