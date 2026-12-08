@@ -1,0 +1,85 @@
+.root {
+  --loading-segment-width: calc(var(--space-1) * 9.5);
+  --loading-segment-gap: calc(var(--space-1) * 1.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-card-pad);
+  color: var(--color-text-primary);
+  text-align: center;
+  background: var(--color-surface-chart);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 100%;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(var(--font-size-2xs) * 1.5);
+  font-weight: var(--font-weight-heavy);
+  line-height: var(--line-height-body);
+}
+
+.progress {
+  display: flex;
+  justify-content: center;
+  gap: var(--loading-segment-gap);
+  max-width: 100%;
+  min-height: var(--space-2);
+}
+
+.segment {
+  flex: 0 1 auto;
+  width: var(--loading-segment-width);
+  min-width: var(--space-1);
+  height: var(--space-2);
+  background: var(--color-border-default);
+  border-radius: var(--radius-pill);
+}
+
+.segmentDone {
+  background: var(--color-accent);
+}
+
+.detail {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: var(--font-numeric);
+  line-height: var(--line-height-body);
+}
+
+.tradingView {
+  position: absolute;
+  bottom: var(--space-2);
+  left: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  text-decoration: underline;
+  text-underline-offset: var(--space-half);
+  border-radius: var(--radius-sm);
+}
+
+.tradingView:hover {
+  color: var(--color-text-secondary);
+}
+
+.tradingView:focus-visible {
+  outline: var(--stroke-focus) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}

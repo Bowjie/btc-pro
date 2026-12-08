@@ -43,6 +43,7 @@ Edge & error cases:
 
 ### IND-2 — Calculation rules
 Source: §4.3
+Changed by: CR 2026-12-08-ind2-forming-period.md
 Actor / preconditions: candles are loaded (DATA-1, DATA-2).
 Behaviour:
 - Every calculation uses closing prices unless its entry says otherwise.
@@ -60,14 +61,23 @@ Behaviour:
     contains it, giving a line that steps each Monday. On 1M each bar shows the value of the week that contains the
     month's last day. The Bull Market Support Band and the 200-week SMA.
 - A marker for an event on a given date is placed on the bar that contains that date.
-- Values on the forming candle are recalculated from live prices at most once per second. Values on closed candles
-  never change.
+- Values that depend on the forming candle are recalculated from live prices at most once per second.
+- A value is final once the period it is taken from has closed:
+  - a native value, when the bar's own candle closes;
+  - a daily-defined value, when its daily candle closes;
+  - a weekly-defined value, when its week closes (Monday 00:00 UTC).
+  Final values never change.
+- Until then it can change live, on earlier bars too:
+  - on 1D, every day of the forming week shows the forming week's weekly-defined value;
+  - on 1M, a month whose last day falls in the forming week shows that week's value until the week closes.
 Acceptance:
 - On 1W, the value of a daily-defined indicator on any closed weekly bar equals its 1D value on that week's Sunday.
 - On 1D, a weekly-defined indicator has the same value on all seven days of a closed week, equal to its 1W value
   for that week.
-- With the app left open, the right-most value of each visible indicator changes as the price changes, and values
-  on earlier bars do not.
+- With the app left open, the right-most value of each visible indicator changes as the price changes.
+- With the app left open, earlier bars change only while the period their value is taken from is still forming: on
+  1D the days of the forming week, and on 1M a month whose last day falls in the forming week. All other bars never
+  change.
 Edge & error cases:
 - Zero-volume flat candles are included in every calculation like any other candle.
 - Where a division has a zero divisor, the entry of that indicator says what is shown.

@@ -1,0 +1,117 @@
+/* BTC Pro design tokens (soft dark, revision 2).
+   The single source for the mockup: generator/generate.mjs reads this file and writes the
+   resolved values into the artboards. Lift this block into src/shared/styles/tokens.css.
+   Dark theme only. Direction: docs/change-request/2026-12-08-soft-ui-and-indicator-hints.md */
+:root {
+  /* Surfaces: plum-navy, darkest to lightest. No pure black. */
+  --color-surface-app: #1b1a28;      /* page behind the cards; also inset tracks */
+  --color-surface-chart: #232232;    /* chart cards */
+  --color-surface-panel: #272638;    /* indicator list, tallies, notes */
+  --color-surface-raised: #32314a;   /* tooltips, popovers, badges, pills */
+  --color-surface-hover: #3d3c59;    /* hovered row, crosshair labels */
+
+  /* Borders */
+  --color-border-subtle: #2f2e44;    /* chart grid, dividers inside a card */
+  --color-border-default: #3b3a55;   /* edges of raised pieces */
+  --color-border-control: #8482a6;   /* outlines that identify a control (3:1 or more) */
+
+  /* Text: off-white, never pure white */
+  --color-text-primary: #ebe8f3;
+  --color-text-secondary: #bdb9d1;
+  --color-text-muted: #a39fbd;
+  --color-text-on-fill: #1b1a28;     /* text on a pastel fill */
+
+  /* Interaction */
+  --color-accent: #a9b0f5;           /* links, selected segment, toggle on */
+  --color-focus-ring: #c9d0ff;       /* keyboard focus outline */
+
+  /* Price direction: candles, volume bars, MACD histogram, header change */
+  --color-up: #75dab4;
+  --color-down: #ee8185;
+
+  /* Indicator states (always shown with a glyph and a text label) */
+  --color-state-bullish: #75dab4;
+  --color-state-neutral: #c9c5dc;
+  --color-state-bearish: #ee8185;
+  --color-state-unavailable: #a39fbd;
+
+  /* Data status */
+  --color-status-live: #75dab4;
+  --color-status-warning: #f3cf7a;   /* Polling, Reconnecting */
+  --color-status-stale: #ee8185;
+
+  /* Indicator lines: one colour per overlay. The second line of a pair is thinner and softer.
+     Lower panes reuse the overlay colours (a pane only holds its own indicator). */
+  --color-ind-bmsb: #7ab2fd;         /* Bull Market Support Band */
+  --color-ind-sma200w: #ebe8f3;      /* 200-week SMA */
+  --color-ind-sma-cross: #fad95d;    /* 50/200-day SMA cross */
+  --color-ind-pi-cycle: #c5a00d;     /* Pi Cycle Top */
+  --color-ind-two-year-ma: #d6a4f4;  /* 2-Year MA Multiplier */
+  --color-ind-bollinger: #8e9abe;    /* Bollinger Bands */
+  --color-ind-golden-ratio: #f5ab77; /* Golden Ratio Multiplier */
+  --color-ind-power-law: #f594c3;    /* Power-law trend */
+  --color-ind-halving: #a39fbd;      /* Halving markers */
+  --color-ind-rsi: #d6a4f4;
+  --color-ind-macd: #7ab2fd;
+  --color-ind-macd-signal: #fad95d;
+  --color-ind-mayer: #fad95d;
+  --color-ind-volume-avg: #ebe8f3;
+  --color-ind-stoch-rsi: #d6a4f4;
+  --color-ind-mvrv: #f594c3;
+  --color-ind-fear-greed: #f5ab77;
+  --color-ind-atr: #c5a00d;
+  --color-ind-obv: #7ab2fd;
+
+  /* Typography: Nunito (SIL Open Font License 1.1), bundled with the app. Its figures are
+     tabular by default; tabular-nums is still set so a fallback face keeps prices steady. */
+  --font-sans: "Nunito", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-numeric: tabular-nums;
+  --font-size-2xs: 12px;             /* axis labels, legends, captions */
+  --font-size-xs: 13px;              /* list rows, notes, footer */
+  --font-size-sm: 14px;              /* controls, body */
+  --font-size-md: 15px;              /* card headings, pair name */
+  --font-size-lg: 22px;              /* header price */
+  --font-size-xl: 28px;              /* tally counts */
+  --line-height-tight: 1.2;
+  --line-height-body: 1.4;
+  --font-weight-regular: 500;
+  --font-weight-medium: 600;
+  --font-weight-bold: 700;
+  --font-weight-heavy: 800;
+
+  /* Spacing (4 px base) */
+  --space-half: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-card-gap: 8px;             /* between cards */
+  --space-card-pad: 14px;            /* inside a card */
+
+  /* Radii */
+  --radius-sm: 6px;                  /* axis labels, chips */
+  --radius-md: 10px;                 /* buttons, rows, badges */
+  --radius-lg: 16px;                 /* cards, popovers */
+  --radius-pill: 999px;              /* segmented controls, toggles, status pill */
+
+  /* Sizes */
+  --size-header: 44px;
+  --size-sidebar: 376px;
+  --size-price-axis: 82px;
+  --size-time-axis: 24px;
+  --size-row: 28px;                  /* indicator row */
+  --size-control: 24px;              /* smallest pointer target (WCAG 2.2 SC 2.5.8) */
+
+  /* Strokes */
+  --stroke-line: 2px;                /* first line of an indicator */
+  --stroke-line-second: 1.25px;      /* second line of a pair, drawn at 70 % opacity */
+  --stroke-hair: 1px;                /* grid, reference lines, wicks */
+  --stroke-focus: 2px;
+  --focus-offset: 2px;
+
+  /* Elevation: gentle, the lighter surface does most of the work */
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 6px 18px rgba(10, 9, 22, 0.28);
+  --shadow-popover: 0 14px 36px rgba(8, 7, 20, 0.5);
+}

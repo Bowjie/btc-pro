@@ -1,6 +1,6 @@
 # CR — Status labels "Connecting" and "Offline"
 
-Status: approved (2026-12-08)
+Status: implemented (2026-12-08, feature `btc-chart`)
 Requested by: owner, 2026-12-08
 
 ## Request
@@ -46,5 +46,5 @@ Status labels, exactly: `Connecting`, `Live`, `Polling`, `Reconnecting`, `Stale`
 
 ## Implemented by
 
-`tasks/todo/btc-chart/00-chart-live-data.md`, the chunk that finishes this CR. Its docs-sync step updates DATA-8,
-the index row and the change log.
+`tasks/done/btc-chart/00-chart-live-data.md`, the chunk that finished this CR. Commit: not yet committed (the owner
+commits after review). Functionality docs synced: DATA-8 (area file, index change log).

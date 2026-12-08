@@ -11,7 +11,8 @@ box is ticked.
 
 Full text: `docs/project-requirements.md` §3, §4, §6, §7, §8.3, §10; CR
 `docs/change-request/2026-12-08-soft-ui-and-indicator-hints.md`; CR
-`docs/change-request/2026-12-08-status-connecting-offline.md`.
+`docs/change-request/2026-12-08-status-connecting-offline.md`; CR
+`docs/change-request/2026-12-08-ind2-forming-period.md` (IND-2: when an indicator value becomes final).
 
 - **Stack**: React + TypeScript + Vite in `app/client`, client-rendered, one screen, no routing. npm, Node 24.
   No backend and no database.
@@ -50,8 +51,8 @@ Full text: `docs/project-requirements.md` §3, §4, §6, §7, §8.3, §10; CR
 
 ## Progress
 
-- [ ] 00 — Chart with live data (`00-chart-live-data.md`) — `frontend`
-- [ ] 01 — Indicators (`01-indicators.md`) — `frontend`
+- [x] 00 — Chart with live data (`00-chart-live-data.md`) — `frontend`
+- [x] 01 — Indicators (`01-indicators.md`) — `frontend`
 - [ ] 02 — Confluence and hints (`02-confluence-hints.md`) — `frontend`
 - [ ] 03 — App-wide verification (`03-app-wide-verification.md`) — `qa-engineer`
 
@@ -59,7 +60,8 @@ Full text: `docs/project-requirements.md` §3, §4, §6, §7, §8.3, §10; CR
 
 - 01 needs 00: it draws on the chart, reads the candles, and adds rows to the source list that 00 builds.
 - 02 needs 01: states are calculated from the indicator values, and the info control and state label go into the
-  indicator rows that 01 builds.
+  indicator rows that 01 builds. 02 also fixes chunk 01's open low findings Q13 and Q14. They were moved to `01b`,
+  then folded into 02 by the owner on 2026-12-08.
 - 03 needs 02: it verifies the finished app.
 - Parallel: inside 01, the calculation engine (`src/core/indicators/`) and the three feed services
   (`src/core/services/`) touch different files and can go to two `frontend` agents at once; the chart and list

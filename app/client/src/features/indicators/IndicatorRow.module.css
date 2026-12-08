@@ -1,0 +1,79 @@
+.row {
+  position: relative;
+  display: flex;
+  flex: 1 1 var(--size-row);
+  align-items: center;
+  gap: calc(var(--space-1) + var(--space-half));
+  min-height: var(--size-row);
+  max-height: 34px;
+  margin: 0 calc(var(--space-1) + var(--space-half));
+  padding: 0 var(--space-1) 0 calc(var(--space-2) + var(--space-half));
+  border-radius: var(--radius-md);
+}
+
+.blockedRow {
+  min-height: 32px;
+  max-height: 40px;
+  padding-top: var(--space-half);
+  padding-bottom: var(--space-half);
+}
+
+.swatch {
+  flex: none;
+  width: 14px;
+  height: 0;
+  border-top: 3px solid;
+  border-radius: var(--space-half);
+}
+
+.dotted {
+  border-top-style: dotted;
+  border-radius: 0;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nameOn {
+  color: var(--color-text-primary);
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: 11.5px;
+  line-height: 13px;
+}
+
+.stateSlot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  width: 86px;
+  font-size: 12.5px;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.infoSlot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+}

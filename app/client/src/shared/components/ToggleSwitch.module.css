@@ -1,0 +1,61 @@
+.switch {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: var(--size-control);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.switch[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.track {
+  position: relative;
+  display: block;
+  width: 32px;
+  height: 18px;
+  border: 1.5px solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-app);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.knob {
+  position: absolute;
+  top: 1.5px;
+  left: 1.5px;
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: 50%;
+  background: var(--color-text-secondary);
+  transition: left 120ms ease, background-color 120ms ease;
+}
+
+.on {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.on .knob {
+  left: 15.5px;
+  background: var(--color-text-on-fill);
+}
+
+.blocked {
+  border-style: dashed;
+  opacity: 0.5;
+}
+
+.switch:not([aria-disabled='true']):hover .track:not(.on) {
+  border-color: var(--color-text-secondary);
+}

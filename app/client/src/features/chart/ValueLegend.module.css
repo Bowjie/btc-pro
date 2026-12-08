@@ -1,0 +1,58 @@
+.legend {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--stroke-hair);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-regular);
+  line-height: 17px;
+  pointer-events: none;
+}
+
+.paneLegend {
+  margin-top: calc(var(--space-1) + var(--stroke-hair));
+}
+
+.row {
+  display: flex;
+  gap: calc(var(--space-2) + var(--space-half));
+  padding: 0 calc(var(--space-1) + var(--space-half));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-surface-chart) 85%, transparent);
+  white-space: nowrap;
+}
+
+.ohlc {
+  color: var(--color-text-primary);
+}
+
+.name {
+  font-weight: var(--font-weight-heavy);
+}
+
+.key {
+  color: var(--color-text-muted);
+}
+
+.up {
+  color: var(--color-up);
+  font-weight: var(--font-weight-bold);
+}
+
+.down {
+  color: var(--color-down);
+  font-weight: var(--font-weight-bold);
+}
+
+.note {
+  color: var(--color-text-muted);
+}
+
+.credit {
+  font-weight: var(--font-weight-medium);
+  pointer-events: auto;
+}

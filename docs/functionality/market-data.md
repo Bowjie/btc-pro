@@ -133,26 +133,36 @@ Edge & error cases:
 
 ### DATA-8 — Data status and source failures
 Source: §4.1
+Changed by: CR 2026-12-08-status-connecting-offline.md
 Actor / preconditions: the app is open.
 Behaviour:
-- The header shows one status with a text label:
+- The header shows one status with a text label, and never a dash:
+  - **Connecting**: from the moment the app opens until the first live price arrives, from the stream or from
+    polling, whether or not a cache exists.
   - **Live**: the trade stream is connected.
   - **Polling**: the stream is down and the price comes from polling.
   - **Reconnecting**: neither has delivered yet after a drop.
   - **Stale**: no price update has arrived for more than 60 seconds; the label includes the time of the last
     update in the browser's local time zone.
+  - **Offline**: the price history could not be loaded and there is no cache (the error state of CHART-8). It
+    stays until a Retry succeeds, and then becomes Connecting.
+- Connecting looks like the Reconnecting status and Offline looks like the Stale status.
 - Opening the status lists each source (candles, live price, Fear & Greed, MVRV Z-score, block height) with either
   "OK" or its failure and the time it happened.
 - A Retry action requests every failed source again.
 - Failures are also written to the browser console.
 Acceptance:
+- On opening the app the status reads Connecting, then Live once the first live price arrives.
 - With every source reachable, the status reads Live and every source reads OK.
 - With one optional feed blocked, the status still reads Live, that feed is listed as failed, and Retry requests it
   again.
 - With the network disconnected for more than 60 seconds, the status reads Stale with the last update time.
-- The status is readable without relying on colour.
+- With a cache and no network, the status goes from Connecting to Stale after 60 seconds without a price.
+- With Bitstamp blocked and no cache, the status reads Offline; after unblocking, Retry turns it to Connecting and
+  then Live.
+- The status is never a dash and is readable without relying on colour.
 Edge & error cases:
 - When candles cannot be loaded and there is no cache, the screen shows the error state of CHART-8 instead of a
-  chart.
+  chart, and the status reads Offline.
 - When candles cannot be refreshed but a cache exists, the chart shows the cached candles and the status reads
   Stale.

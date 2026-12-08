@@ -25,6 +25,10 @@ the info control on every indicator with its hover hint and full note.
 - `docs/research/btc-indicators-and-chart-libraries.md`: the weakness and source of each indicator, for the full
   notes
 - `TASKS.md` › Locked decisions
+- Chunk 01's open low findings Q13 and Q14: they were moved to `01b-fix-indicators.md`, then folded into this chunk
+  by the owner on 2026-12-08. Background is in `tasks/done/btc-chart/01-indicators.md` › Outcome (Build loop, Owner
+  decisions at close). The code is in `src/features/chart/chart-primitives.ts` (`MarkerLabelBoard`) and
+  `src/features/indicators/indicator-renderer.ts` (the overlay point builder).
 
 ## Steps
 
@@ -50,11 +54,24 @@ A chunk is a whole phase of the feature (2 to 4 per feature), so it holds severa
 6. Write the full-note text for the eighteen indicators from the functionality docs and the research file; the
    cycle indicators say they are fitted to a small number of past tops, and Pi Cycle Top says it did not fire at
    the November 2021 high or in the 2024–25 rally.
-7. Run the verification command, start the dev server, and check all three timeframes with no console errors.
+7. **Q13 (from chunk 01): gaps on a log scale.**
+   - The problem: on a log price scale, price-pane overlay values ≤ 0 are left out of the line data, so Lightweight
+     Charts joins the neighbouring points. On 1M Log with Bollinger Bands on, the lower band runs as a straight line
+     from Feb 2017 (47.87) to Nov 2018 (312.79), and again from Feb 2021 to Nov 2021.
+   - The fix: send those points as whitespace (`{ time }` with no value), so the line has a real gap.
+   - Keep the full redraw on a Log/Linear switch, so the whole line returns on Linear.
+8. **Q14 (from chunk 01): rings over labels.**
+   - The problem: cross-marker rings are always drawn, so at full zoom-out a ring can sit on another marker's pill
+     text or on a halving label ("Death c●oss", "Halving 20●6" on 1D).
+   - The fix: in the `MarkerLabelBoard`, treat every ring as an obstacle when placing pills and halving labels, or
+     draw the labels above the rings, so that no ring covers label text.
+   - Rings are still always drawn.
+9. Run the verification command, start the dev server, and check all three timeframes with no console errors. For
+   Q13 and Q14, also check 1D, 1W and 1M at full zoom-out, and 1M Log with Bollinger Bands on.
 
 **Group B — main session, at close-out**
 
-8. Docs-sync for the hints CR: update CONF-6 in `docs/functionality/confluence.md` with a `Changed by:` line, the
+10. Docs-sync for the hints CR: update CONF-6 in `docs/functionality/confluence.md` with a `Changed by:` line, the
    index row and the change log in `docs/functionality-of-app.md`, set the CR to `implemented`, and run
    `node scripts/check-docs.mjs`.
 
@@ -75,6 +92,12 @@ A chunk is a whole phase of the feature (2 to 4 per feature), so it holds severa
 - At 1280 × 800 the hint of every row stays inside the screen and does not cover that row's state label or
   toggle.
 - The screen matches the mockup frames `Main`, `Hint`, `InfoNote` and `FeedDown`.
+- IND-8 / CHART-3 (Q13): on 1M Log with Bollinger Bands on, the lower band has a gap wherever its value is ≤ 0, and
+  no straight segment bridges it. On Linear the whole lower band is drawn.
+- IND-5 / IND-10 / IND-13 (Q14): at full zoom-out on 1D, 1W and 1M with the 50/200-day SMA cross and Pi Cycle Top on,
+  no ring covers the text of a pill or a halving label, and every ring is still drawn.
+- No regression from chunk 01: the pane order, the four-pane limit, the price-pane minimum and the reference-level
+  axis labels still behave as chunk 01's Outcome describes.
 
 ## Verification
 

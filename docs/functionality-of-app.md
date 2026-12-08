@@ -106,3 +106,5 @@ read every area file.
 
 | Date | Change request | IDs added / changed / removed |
 | ---- | -------------- | ----------------------------- |
+| 2026-12-08 | [2026-12-08-status-connecting-offline](change-request/2026-12-08-status-connecting-offline.md) | changed DATA-8 |
+| 2026-12-08 | [2026-12-08-ind2-forming-period](change-request/2026-12-08-ind2-forming-period.md) | changed IND-2 |

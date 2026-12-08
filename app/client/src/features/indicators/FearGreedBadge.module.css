@@ -1,0 +1,32 @@
+.badge {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-2) + var(--space-half));
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 30px;
+  padding: 0 var(--space-card-pad);
+  border: var(--stroke-hair) solid var(--color-border-default);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-panel);
+}
+
+.label {
+  color: var(--color-text-secondary);
+}
+
+.value {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-heavy);
+}
+
+.unavailable {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}

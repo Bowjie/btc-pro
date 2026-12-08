@@ -1,0 +1,27 @@
+.area {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.bar {
+  min-height: var(--size-header);
+  padding: 0 var(--space-1);
+}
+
+.card {
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-chart);
+  box-shadow: var(--shadow-card);
+}
+
+.text {
+  margin: 0;
+}

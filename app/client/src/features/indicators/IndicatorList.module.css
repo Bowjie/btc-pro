@@ -1,0 +1,53 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-1) 0 var(--space-2);
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-panel);
+  box-shadow: var(--shadow-card);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  padding: 0 calc(var(--space-1) + var(--space-half)) 0 var(--space-4);
+}
+
+.title {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-heavy);
+}
+
+.group {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.groupName {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--size-control);
+  padding: var(--space-1) var(--space-4) 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-heavy);
+}
+
+.rows {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

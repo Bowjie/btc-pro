@@ -1,0 +1,18 @@
+.glyph {
+  display: block;
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+.live {
+  color: var(--color-status-live);
+}
+
+.warning {
+  color: var(--color-status-warning);
+}
+
+.stale {
+  color: var(--color-status-stale);
+}
