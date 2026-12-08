@@ -1,0 +1,175 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T06:00:00Z"
+  },
+  "title": "BTC Pro — chart screen mockup",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1W default view (sample data)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Daily.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1D default view (sample data)",
+      "expand": "fill"
+    },
+    "Monthly.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1M default view (sample data)",
+      "expand": "fill"
+    },
+    "Weekly-1280.dc.html": {
+      "x": 0,
+      "y": 1240,
+      "w": 1280,
+      "h": 800,
+      "title": "1W at 1280 x 800, the smallest supported viewport (sample data)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "FourPanes.dc.html": {
+      "x": 1360,
+      "y": 1240,
+      "w": 1440,
+      "h": 900,
+      "title": "Four lower panes, other pane toggles disabled (sample data)",
+      "expand": "fill"
+    },
+    "Hint.dc.html": {
+      "x": 2880,
+      "y": 1240,
+      "w": 1440,
+      "h": 900,
+      "title": "Hover or keyboard focus on the info control: hint (RSI) (sample data)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "InfoNote.dc.html": {
+      "x": 4400,
+      "y": 1240,
+      "w": 1440,
+      "h": 900,
+      "title": "Click on the info control: full note (Pi Cycle Top; chart panned to 2019-2022) (sample data)",
+      "expand": "fill"
+    },
+    "Loading.dc.html": {
+      "x": 0,
+      "y": 2480,
+      "w": 1280,
+      "h": 800,
+      "title": "First visit: loading price history (sample data)",
+      "expand": "fill"
+    },
+    "Error.dc.html": {
+      "x": 1360,
+      "y": 2480,
+      "w": 1280,
+      "h": 800,
+      "title": "Error with no cache (sample data)",
+      "expand": "fill"
+    },
+    "Status.dc.html": {
+      "x": 2720,
+      "y": 2480,
+      "w": 980,
+      "h": 540,
+      "title": "Data status and source list"
+    },
+    "FeedDown.dc.html": {
+      "x": 3780,
+      "y": 2480,
+      "w": 1240,
+      "h": 540,
+      "title": "Optional feed down: Fear & Greed"
+    },
+    "Focus.dc.html": {
+      "x": 5100,
+      "y": 2480,
+      "w": 760,
+      "h": 330,
+      "title": "Keyboard focus"
+    },
+    "DesignSystem.dc.html": {
+      "x": 0,
+      "y": 3620,
+      "w": 1440,
+      "h": 2960,
+      "title": "Design system: tokens and components"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Daily.dc.html",
+    "Monthly.dc.html",
+    "Weekly-1280.dc.html",
+    "FourPanes.dc.html",
+    "Hint.dc.html",
+    "InfoNote.dc.html",
+    "Loading.dc.html",
+    "Error.dc.html",
+    "Status.dc.html",
+    "FeedDown.dc.html",
+    "Focus.dc.html",
+    "DesignSystem.dc.html"
+  ],
+  "notes": {
+    "row-default": {
+      "x": 0,
+      "y": -300,
+      "text": "Default views: 1W, 1D, 1M",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "row-layout": {
+      "x": 0,
+      "y": 940,
+      "text": "Smallest viewport, four panes, hover hint, full note",
+      "kind": "title1",
+      "maxW": 5840
+    },
+    "row-states": {
+      "x": 0,
+      "y": 2180,
+      "text": "Loading, error, data status, feed down, focus",
+      "kind": "title1",
+      "maxW": 5860
+    },
+    "row-system": {
+      "x": 0,
+      "y": 3320,
+      "text": "Design system",
+      "kind": "title1",
+      "maxW": 1440
+    },
+    "sample-data": {
+      "x": -420,
+      "y": 0,
+      "w": 340,
+      "text": "Every price, volume and reading in these frames is generated sample data, not market data. The indicator values, states and tallies are calculated from that sample with the rules in the functionality docs, so each frame agrees with itself."
+    },
+    "hint-how": {
+      "x": -420,
+      "y": 1240,
+      "w": 340,
+      "text": "Hover hints work in Play on the frames marked interactive: point at an info icon in the indicator list, or Tab to it. The other controls are drawn, not wired."
+    }
+  },
+  "designSystems": []
+}

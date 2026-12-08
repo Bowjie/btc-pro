@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BTC Pro mockup: local viewer</title>
+<style>
+body{margin:0;padding:32px 40px 80px;background:#14131e;color:#ebe8f3;font:14px/1.4 'Nunito', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:36px 0 4px}p{margin:0 0 10px;color:#bdb9d1;max-width:1000px}
+a{color:#a9b0f5}iframe{display:block;border:0;border-radius:12px;background:#1b1a28}
+</style>
+</head>
+<body>
+<h1>BTC Pro: chart screen mockup</h1>
+<p>Local copy of the Claude Design canvas (soft dark, revision 2). Every price and reading is generated sample data. Each frame is a file in project/ and opens on its own; the full screens are fluid, so resize the window to check 1280 x 800. The frames ask Google Fonts for Nunito; without a network connection they fall back to the system font and still open. Hover an info icon in an indicator list, or Tab to it, to see its hint.</p>
+<h2>1W default view</h2><p><a href="project/Main.dc.html">project/Main.dc.html</a> · 1440 x 900 · covers CHART-1..7, CHART-9, IND-1, IND-3, IND-4, IND-6, IND-7, IND-10, IND-12..14, CONF-1..5, DATA-8</p><iframe src="project/Main.dc.html" title="1W default view" width="1440" height="900" loading="lazy"></iframe>
+<h2>1D default view</h2><p><a href="project/Daily.dc.html">project/Daily.dc.html</a> · 1440 x 900 · covers CHART-1..7, CHART-9, IND-1, IND-4..9, IND-13, CONF-1..5</p><iframe src="project/Daily.dc.html" title="1D default view" width="1440" height="900" loading="lazy"></iframe>
+<h2>1M default view</h2><p><a href="project/Monthly.dc.html">project/Monthly.dc.html</a> · 1440 x 900 · covers CHART-1..7, CHART-9, IND-1, IND-4, IND-6, IND-7, IND-11..13, CONF-1..5</p><iframe src="project/Monthly.dc.html" title="1M default view" width="1440" height="900" loading="lazy"></iframe>
+<h2>1W at 1280 x 800, the smallest supported viewport</h2><p><a href="project/Weekly-1280.dc.html">project/Weekly-1280.dc.html</a> · 1280 x 800 · covers CHART-1 (edge), CHART-9, §7.7</p><iframe src="project/Weekly-1280.dc.html" title="1W at 1280 x 800, the smallest supported viewport" width="1280" height="800" loading="lazy"></iframe>
+<h2>Four lower panes, other pane toggles disabled</h2><p><a href="project/FourPanes.dc.html">project/FourPanes.dc.html</a> · 1440 x 900 · covers CHART-6, IND-1 (edge), IND-9</p><iframe src="project/FourPanes.dc.html" title="Four lower panes, other pane toggles disabled" width="1440" height="900" loading="lazy"></iframe>
+<h2>Hover or keyboard focus on the info control: hint (RSI)</h2><p><a href="project/Hint.dc.html">project/Hint.dc.html</a> · 1440 x 900 · covers CONF-6 as changed by CR 2026-12-08</p><iframe src="project/Hint.dc.html" title="Hover or keyboard focus on the info control: hint (RSI)" width="1440" height="900" loading="lazy"></iframe>
+<h2>Click on the info control: full note (Pi Cycle Top; chart panned to 2019-2022)</h2><p><a href="project/InfoNote.dc.html">project/InfoNote.dc.html</a> · 1440 x 900 · covers CONF-6, IND-10, IND-13, CHART-4</p><iframe src="project/InfoNote.dc.html" title="Click on the info control: full note (Pi Cycle Top; chart panned to 2019-2022)" width="1440" height="900" loading="lazy"></iframe>
+<h2>First visit: loading price history</h2><p><a href="project/Loading.dc.html">project/Loading.dc.html</a> · 1280 x 800 · covers CHART-8, CHART-7 (edge), CHART-9 (edge)</p><iframe src="project/Loading.dc.html" title="First visit: loading price history" width="1280" height="800" loading="lazy"></iframe>
+<h2>Error with no cache</h2><p><a href="project/Error.dc.html">project/Error.dc.html</a> · 1280 x 800 · covers CHART-8, CHART-9 (edge), DATA-8 (edge)</p><iframe src="project/Error.dc.html" title="Error with no cache" width="1280" height="800" loading="lazy"></iframe>
+<h2>Data status and source list</h2><p><a href="project/Status.dc.html">project/Status.dc.html</a> · 980 x 540 · covers DATA-8, CONF-5</p><iframe src="project/Status.dc.html" title="Data status and source list" width="980" height="540" loading="lazy"></iframe>
+<h2>Optional feed down: Fear &amp; Greed</h2><p><a href="project/FeedDown.dc.html">project/FeedDown.dc.html</a> · 1240 x 540 · covers IND-14 (edge), IND-1 (edge), CONF-1, CONF-3 (edge), CHART-8, DATA-5, DATA-8</p><iframe src="project/FeedDown.dc.html" title="Optional feed down: Fear &amp; Greed" width="1240" height="540" loading="lazy"></iframe>
+<h2>Keyboard focus</h2><p><a href="project/Focus.dc.html">project/Focus.dc.html</a> · 760 x 330 · covers CHART-2, IND-1, §7.5</p><iframe src="project/Focus.dc.html" title="Keyboard focus" width="760" height="330" loading="lazy"></iframe>
+<h2>Design system: tokens and components</h2><p><a href="project/DesignSystem.dc.html">project/DesignSystem.dc.html</a> · 1440 x 2960 · covers §7.5, §8.3, §9, CR 2026-12-08</p><iframe src="project/DesignSystem.dc.html" title="Design system: tokens and components" width="1440" height="2960" loading="lazy"></iframe>
+</body>
+</html>

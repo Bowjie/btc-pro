@@ -6,5 +6,7 @@
       "Read(!.env.example)"
     ]
   },
-  "enabledPlugins": {}
+  "enabledPlugins": {
+    "playwright@anthropic-plugin-directory": true
+  }
 }

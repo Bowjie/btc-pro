@@ -32,19 +32,75 @@ read every area file.
 
 | Area | Prefix | File | Scope |
 | ---- | ------ | ---- | ----- |
-| <!-- e.g. Authentication --> | <!-- AUTH --> | <!-- [auth.md](functionality/auth.md) --> | <!-- sign-in, sign-out, password reset --> |
+| Market data | DATA | [market-data.md](functionality/market-data.md) | Loading, caching and live-updating BTC/USD candles and the extra feeds; source status |
+| Chart | CHART | [chart.md](functionality/chart.md) | The chart screen: candles, timeframe, scale, navigation, legend, panes, header, loading and attribution |
+| Indicators | IND | [indicators.md](functionality/indicators.md) | The curated indicator set, its calculation and drawing rules, and the toggles |
+| Confluence | CONF | [confluence.md](functionality/confluence.md) | Indicator states, the two tallies, context notes and explanations |
 
 ## Entries
 
-<!-- One block per area, in the same order as the Areas table:
-
-### Authentication (`functionality/auth.md`)
+### Market data (`functionality/market-data.md`)
 
 | ID | Behaviour | Status |
 | -- | --------- | ------ |
-| AUTH-1 | Sign in with email | active |
-| AUTH-2 | Reset password | removed |
--->
+| DATA-1 | Load daily BTC/USD history | active |
+| DATA-2 | Build weekly and monthly candles | active |
+| DATA-3 | Cache closed candles in the browser | active |
+| DATA-4 | Live trade stream | active |
+| DATA-5 | Fear & Greed feed | active |
+| DATA-6 | MVRV Z-score feed | active |
+| DATA-7 | Block height for the next-halving estimate | active |
+| DATA-8 | Data status and source failures | active |
+
+### Chart (`functionality/chart.md`)
+
+| ID | Behaviour | Status |
+| -- | --------- | ------ |
+| CHART-1 | Candlestick chart | active |
+| CHART-2 | Timeframe switch | active |
+| CHART-3 | Logarithmic and linear price scale | active |
+| CHART-4 | Zoom, pan and reset | active |
+| CHART-5 | Crosshair and value legend | active |
+| CHART-6 | Lower panes | active |
+| CHART-7 | Header with live price | active |
+| CHART-8 | Loading and error states | active |
+| CHART-9 | Attribution and disclaimer | active |
+
+### Indicators (`functionality/indicators.md`)
+
+| ID | Behaviour | Status |
+| -- | --------- | ------ |
+| IND-1 | Indicator list, toggles and reset | active |
+| IND-2 | Calculation rules | active |
+| IND-3 | Bull Market Support Band | active |
+| IND-4 | 200-week SMA | active |
+| IND-5 | 50/200-day SMA cross | active |
+| IND-6 | RSI | active |
+| IND-7 | MACD | active |
+| IND-8 | Bollinger Bands | active |
+| IND-9 | Volume with 20-bar average | active |
+| IND-10 | Pi Cycle Top | active |
+| IND-11 | 2-Year MA Multiplier | active |
+| IND-12 | Mayer Multiple | active |
+| IND-13 | Halving markers | active |
+| IND-14 | Fear & Greed Index | active |
+| IND-15 | MVRV Z-score | active |
+| IND-16 | ATR | active |
+| IND-17 | OBV | active |
+| IND-18 | Stochastic RSI | active |
+| IND-19 | Golden Ratio Multiplier | active |
+| IND-20 | Power-law trend | active |
+
+### Confluence (`functionality/confluence.md`)
+
+| ID | Behaviour | Status |
+| -- | --------- | ------ |
+| CONF-1 | Indicator states | active |
+| CONF-2 | Trend & Momentum tally | active |
+| CONF-3 | Cycle Valuation tally | active |
+| CONF-4 | Context notes | active |
+| CONF-5 | Provisional until the candle closes | active |
+| CONF-6 | How to read each indicator | active |
 
 ## Change log
 

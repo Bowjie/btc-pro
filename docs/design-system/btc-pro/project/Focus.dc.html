@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyboard focus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#1b1a28}
+x-dc{display:block}
+a{color:#a9b0f5;text-underline-offset:2px}a:hover{color:#c9d0ff}
+button:focus-visible,a:focus-visible{outline:2px solid #c9d0ff;outline-offset:2px}
+.hint{display:none}
+.hint-anchor:hover>.hint,.hint-anchor:has(:focus-visible)>.hint{display:flex}
+</style>
+</helmet>
+<div style="font-family:'Nunito', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;font-variant-numeric:tabular-nums;font-size:14px;font-weight:500;line-height:1.4;color:#ebe8f3;width:760px;height:330px;box-sizing:border-box;padding:30px 32px;background:#1b1a28;overflow:hidden"><div style="display:flex;flex-direction:column;gap:22px"><h1 style="margin:0;font-size:16px;font-weight:800">Keyboard focus</h1><div style="display:flex;align-items:center;gap:20px"><fieldset data-component="features/chart/TimeframeSwitch" aria-label="Timeframe" style="display:flex;gap:2px;margin:0;padding:3px;min-width:0;border:1px solid #3b3a55;border-radius:999px;background:#272638"><button type="button" aria-pressed="false" style="font:inherit;color:#bdb9d1;background:transparent;border:0;padding:0 12px;margin:0;cursor:pointer;height:26px;min-width:42px;font-size:13px;font-weight:600;border-radius:999px">1D</button><button type="button" aria-pressed="true" style="font:inherit;color:#1b1a28;background:#a9b0f5;border:0;padding:0 12px;margin:0;cursor:pointer;height:26px;min-width:42px;font-size:13px;font-weight:800;border-radius:999px">1W</button><button type="button" aria-pressed="false" style="font:inherit;color:#bdb9d1;background:transparent;border:0;padding:0 12px;margin:0;cursor:pointer;height:26px;min-width:42px;font-size:13px;font-weight:600;border-radius:999px;outline:2px solid #c9d0ff;outline-offset:2px">1M</button></fieldset><p style="margin:0;font-size:13px;line-height:18px;color:#bdb9d1">Timeframe switch: focus on 1M while 1W is selected.</p></div><div style="display:flex;flex-direction:column;gap:8px"><ul style="background:#272638;border-radius:16px;box-shadow:0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 6px 18px rgba(10, 9, 22, 0.28);margin:0;padding:6px 0;list-style:none;width:376px"><li data-component="features/indicators/IndicatorRow" style="position:relative;flex:1 1 28px;max-height:34px;display:flex;align-items:center;gap:6px;min-height:28px;margin:0 6px;padding:0 4px 0 10px;box-sizing:border-box;border-radius:10px"><span aria-hidden="true" style="flex:none;width:14px;height:0;border-top:3px solid #d6a4f4;border-radius:2px"></span><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column"><span style="font-size:13px;line-height:15px;font-weight:600;color:#ebe8f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">RSI</span></span><span data-component="shared/components/StateChip" style="flex:none;display:inline-flex;align-items:center;gap:5px;width:86px;font-size:12.5px;font-weight:600;color:#ee8185;white-space:nowrap"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="flex:none;display:block"><path d="M2 2.8H10L6 9.4Z" fill="#ee8185" stroke="#ee8185" style="stroke-width:1.8px;stroke-linejoin:round;stroke-linecap:round"></path></svg><span>bearish</span></span><button type="button" aria-label="About RSI" aria-expanded="false" style="font:inherit;color:inherit;background:transparent;border:0;padding:0;margin:0;cursor:pointer;flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%"><svg width="15" height="15" viewBox="0 0 12 12" aria-hidden="true" style="flex:none;display:block"><circle cx="6" cy="6" r="4.9" fill="none" stroke="#bdb9d1" style="stroke-width:1.2px"></circle><path d="M6 5.6V8.4" fill="none" stroke="#bdb9d1" style="stroke-width:1.4px;stroke-linejoin:round;stroke-linecap:round"></path><circle cx="6" cy="3.6" r=".85" fill="#bdb9d1"></circle></svg></button><button type="button" role="switch" aria-checked="true" aria-label="Show RSI" style="font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;flex:none;width:36px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:999px;outline:2px solid #c9d0ff;outline-offset:2px"><span style="display:block;position:relative;width:32px;height:18px;box-sizing:border-box;border-radius:999px;background:#a9b0f5;border:1.5px solid #a9b0f5"><span style="position:absolute;top:1.5px;left:15.5px;width:12px;height:12px;border-radius:50%;background:#1b1a28"></span></span></button></li></ul><p style="margin:0;font-size:13px;line-height:18px;color:#bdb9d1">Toggle: focus on the RSI switch.</p></div><p style="margin:0;font-size:13px;line-height:18px;color:#bdb9d1;max-width:660px">Every control shows the same ring: 2px solid --color-focus-ring (#c9d0ff) with a 2px offset. It is 11.4:1 against the page and 9.8:1 against a card. The info control’s focus state is on the hint frame.</p></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":330}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

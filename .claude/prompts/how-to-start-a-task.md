@@ -1,10 +1,5 @@
 Do this in plan mode.
 
-Read `WORKFLOW.md` and `TASKS.md` from `tasks/todo/` to start the next chunk. If there is more than one feature
-folder, ask me which one. Pick the first unticked chunk whose dependencies are done, and delegate it as described in
-"How agents work" of `WORKFLOW.md`.
+Read the @WORKFLOW.md carefully and the @tasks/todo/btc-chart/TASKS.md to start the next chunk. Let me know if you have any questions.
 
-Once you are done and you have open questions for me, ask me in plan mode style.
-
-After I approve the plan, run the chunk to the end without asking me anything. Follow "Working while I'm away" and
-"Build loop" in `WORKFLOW.md`.
+Once the chunk is done and their is something i need to know, let me know in plan mode style so i have options to decide.
