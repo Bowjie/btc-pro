@@ -115,16 +115,30 @@ Edge & error cases:
 
 ### CONF-6 — How to read each indicator
 Source: §4.4
+Changed by: CR 2026-12-08-soft-ui-and-indicator-hints.md
 Actor / preconditions: the owner; the indicator list is shown.
 Behaviour:
-- Every indicator's info control opens a short note with four parts: what it measures and its parameters, how its
-  state or note is decided, its known weakness, and a link to its source.
-- The weakness text for the cycle indicators says that they are fitted to a small number of past tops. The Pi Cycle
-  Top note says that it did not fire at the November 2021 high or in the 2024–25 rally.
+- Every indicator row has an info control.
+- **Hint.** Hovering the info control, or moving keyboard focus to it, shows a short hint:
+  - "What it does" and "Purpose", with the text of the hint table in the CR's Contract section, exactly as written
+    there;
+  - then the line "Click for details".
+
+  The hint opens to the left of the indicator list, level with its row. It never covers the row's state label or
+  toggle. It stays open while the pointer moves onto it, and closes when the pointer leaves, when focus moves away,
+  or when Escape is pressed.
+- **Full note.** Clicking the info control, or pressing Enter or Space on it, opens a note with four parts: what
+  the indicator measures and its parameters, how its state or note is decided, its known weakness, and a link to its
+  source.
+  - The weakness text for the cycle indicators says that they are fitted to a small number of past tops.
+  - The Pi Cycle Top note says that it did not fire at the November 2021 high or in the 2024–25 rally.
 - The panel carries one general line: "No indicator set guarantees results."
 Acceptance:
+- All eighteen indicators have a hint whose text equals the CR's Contract table, shown on hover and on keyboard
+  focus and closed by Escape.
 - All eighteen indicators have a note with the four parts.
-- The note opens and closes with the keyboard as well as the pointer.
+- The hint and the note open and close with the keyboard as well as the pointer.
+- At 1280 × 800 the hint of every row stays inside the screen and does not cover that row's state label or toggle.
 - The general line is visible in the panel.
 Edge & error cases:
-- The note is available even when the indicator is hidden or unavailable.
+- The hint and the note are available even when the indicator is hidden or unavailable.

@@ -1,0 +1,106 @@
+.root {
+  display: flex;
+  flex: none;
+}
+
+.control {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.control:hover,
+.control[aria-expanded='true'] {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.control:focus-visible {
+  color: var(--color-text-primary);
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2px;
+}
+
+.stem {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dot {
+  fill: currentColor;
+}
+
+.bridge {
+  position: fixed;
+  z-index: 30;
+}
+
+.layer {
+  position: fixed;
+  top: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.hintLayer {
+  z-index: 30;
+}
+
+.noteLayer {
+  z-index: 20;
+}
+
+.fromBottom {
+  flex-direction: column-reverse;
+}
+
+.spacer {
+  flex-grow: 0;
+  flex-shrink: 1;
+  min-height: 0;
+}
+
+.layer > :last-child {
+  pointer-events: auto;
+  animation: appear 120ms ease-out;
+}
+
+.bubble {
+  display: flex;
+  flex: none;
+  max-height: 100%;
+  cursor: pointer;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

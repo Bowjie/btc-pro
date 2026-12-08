@@ -24,3 +24,15 @@
   min-width: 0;
   min-height: 0;
 }
+
+.confluenceArea {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.confluenceArea > [role='alert'] {
+  flex: none;
+  padding: var(--space-3) var(--space-card-pad);
+}

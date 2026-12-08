@@ -1,7 +1,9 @@
 import styles from './App.module.css';
 import { AttributionFooter, ChartArea, ChartHeader, ChartProvider, useMarketSelector, useMarketStore } from './features/chart';
+import { ConfluencePanel, ConfluenceProvider, IndicatorStateLabel } from './features/confluence';
 import { DataStatusIndicator, OptionalFeedsProvider, SourceRegistryProvider } from './features/data-status';
-import { FearGreedBadge, IndicatorChartLayer, IndicatorList, IndicatorProvider } from './features/indicators';
+import type { IndicatorDefinition } from './core/models/indicator';
+import { FearGreedBadge, hasStateSlot, IndicatorChartLayer, IndicatorList, IndicatorProvider } from './features/indicators';
 import { AreaFailure } from './shared/components/AreaFailure';
 import { ErrorBoundary } from './shared/components/ErrorBoundary';
 
@@ -28,6 +30,10 @@ function HeaderStatus() {
   );
 }
 
+function renderIndicatorState(definition: IndicatorDefinition) {
+  return hasStateSlot(definition) ? <IndicatorStateLabel id={definition.id} /> : null;
+}
+
 function ChartScreen() {
   return (
     <div className={styles.page}>
@@ -40,9 +46,14 @@ function ChartScreen() {
             <ChartArea />
             <IndicatorChartLayer />
           </ErrorBoundary>
+          <div className={styles.confluenceArea}>
+            <ErrorBoundary area="Confluence" fallback={<AreaFailure variant="card" />}>
+              <ConfluencePanel />
+            </ErrorBoundary>
+          </div>
         </div>
         <ErrorBoundary area="Indicators" fallback={<AreaFailure variant="card" />}>
-          <IndicatorList />
+          <IndicatorList renderState={renderIndicatorState} />
         </ErrorBoundary>
       </main>
       <ErrorBoundary area="Footer" fallback={<AreaFailure variant="bar" />}>
@@ -58,7 +69,9 @@ export default function App() {
       <SourceRegistryProvider>
         <OptionalFeedsProvider>
           <IndicatorProvider>
-            <ChartScreen />
+            <ConfluenceProvider>
+              <ChartScreen />
+            </ConfluenceProvider>
           </IndicatorProvider>
         </OptionalFeedsProvider>
       </SourceRegistryProvider>

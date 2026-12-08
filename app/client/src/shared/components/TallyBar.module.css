@@ -1,0 +1,29 @@
+.bar {
+  display: flex;
+  flex: none;
+  gap: calc(var(--space-1) * 0.75);
+  height: 10px;
+  border-radius: var(--radius-pill);
+}
+
+.empty {
+  background: var(--color-border-default);
+}
+
+.segment {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: var(--radius-pill);
+}
+
+.bullish {
+  background: var(--color-state-bullish);
+}
+
+.neutral {
+  background: var(--color-state-neutral);
+}
+
+.bearish {
+  background: var(--color-state-bearish);
+}

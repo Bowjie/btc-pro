@@ -140,6 +140,7 @@ interface ChartCanvasProps {
 
 export function ChartCanvas({ ref }: ChartCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const resetButtonRef = useRef<HTMLButtonElement>(null);
   const runtimeRef = useRef<ChartRuntime | null>(null);
   const appliedRef = useRef<AppliedData | null>(null);
   const layoutFrameRef = useRef(0);
@@ -181,7 +182,19 @@ export function ChartCanvas({ ref }: ChartCanvasProps) {
       },
       0,
     );
-    const handle = createChartHandle(chart);
+    const handle = createChartHandle(chart, candleSeries);
+    const resetButton = resetButtonRef.current;
+    const reportResetButton = () => {
+      if (!resetButton) return;
+      handle.setResetExclusion({
+        left: resetButton.offsetLeft,
+        top: resetButton.offsetTop,
+        right: resetButton.offsetLeft + resetButton.offsetWidth,
+        bottom: resetButton.offsetTop + resetButton.offsetHeight,
+      });
+    };
+    const resetButtonObserver = new ResizeObserver(reportResetButton);
+    if (resetButton) resetButtonObserver.observe(resetButton);
     const syncLayout = () => {
       cancelAnimationFrame(layoutFrameRef.current);
       layoutFrameRef.current = requestAnimationFrame(() => {
@@ -191,6 +204,7 @@ export function ChartCanvas({ ref }: ChartCanvasProps) {
         if (runtime.defaultRangeActive) applyDefaultRange(runtime, currentTimeframe, count);
         card.style.setProperty('--chart-price-axis-width', `${chart.priceScale('right').width()}px`);
         card.style.setProperty('--chart-time-axis-height', `${chart.timeScale().height()}px`);
+        reportResetButton();
         handle.notifyLayout();
       });
     };
@@ -234,6 +248,7 @@ export function ChartCanvas({ ref }: ChartCanvasProps) {
     return () => {
       active = false;
       cancelAnimationFrame(layoutFrameRef.current);
+      resetButtonObserver.disconnect();
       if (handleStore.get() === handle) handleStore.set(null);
       handle.dispose();
       container.removeEventListener('pointerdown', onUserNavigate, { capture: true });
@@ -302,7 +317,7 @@ export function ChartCanvas({ ref }: ChartCanvasProps) {
     >
       <div ref={containerRef} className={styles.canvas} data-component="features/chart/PricePane" />
       <ValueLegend timeframe={timeframe} candles={candles} />
-      <button type="button" className={styles.resetView} onClick={resetView}>
+      <button ref={resetButtonRef} type="button" className={styles.resetView} onClick={resetView}>
         <ResetIcon />
         Reset view
       </button>

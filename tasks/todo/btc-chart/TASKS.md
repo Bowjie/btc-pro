@@ -53,7 +53,7 @@ Full text: `docs/project-requirements.md` §3, §4, §6, §7, §8.3, §10; CR
 
 - [x] 00 — Chart with live data (`00-chart-live-data.md`) — `frontend`
 - [x] 01 — Indicators (`01-indicators.md`) — `frontend`
-- [ ] 02 — Confluence and hints (`02-confluence-hints.md`) — `frontend`
+- [x] 02 — Confluence and hints (`02-confluence-hints.md`) — `frontend`
 - [ ] 03 — App-wide verification (`03-app-wide-verification.md`) — `qa-engineer`
 
 ## Dependencies

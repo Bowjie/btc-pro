@@ -1,8 +1,11 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { IndicatorDefinition, IndicatorGroupDefinition } from '../../core/models/indicator';
 import { INDICATOR_DEFINITIONS, INDICATOR_GROUPS } from '../../core/models/indicator-definitions';
 import { Button } from '../../shared/components/Button';
 import { ResetIcon } from '../../shared/components/ResetIcon';
+import { InfoLayerContext } from './info-layer-context';
+import { createInfoLayerStore } from './info-layer-store';
+import { IndicatorInfo } from './IndicatorInfo';
 import styles from './IndicatorList.module.css';
 import { IndicatorRow } from './IndicatorRow';
 import { useIndicatorToggles } from './useIndicatorToggles';
@@ -10,14 +13,13 @@ import { isPaneBlocked } from './visibility';
 
 export interface IndicatorListProps {
   renderState?: (definition: IndicatorDefinition) => ReactNode;
-  renderInfo?: (definition: IndicatorDefinition) => ReactNode;
 }
 
 interface IndicatorGroupSectionProps extends IndicatorListProps {
   group: IndicatorGroupDefinition;
 }
 
-function IndicatorGroupSection({ group, renderState, renderInfo }: IndicatorGroupSectionProps) {
+function IndicatorGroupSection({ group, renderState }: IndicatorGroupSectionProps) {
   const headingId = useId();
   const { visibility, setVisible } = useIndicatorToggles();
   const definitions = INDICATOR_DEFINITIONS.filter((definition) => definition.group === group.id);
@@ -35,7 +37,7 @@ function IndicatorGroupSection({ group, renderState, renderInfo }: IndicatorGrou
             blocked={isPaneBlocked(visibility, definition.id)}
             onToggle={(on) => setVisible(definition.id, on)}
             state={renderState?.(definition)}
-            info={renderInfo?.(definition)}
+            info={<IndicatorInfo definition={definition} />}
           />
         ))}
       </ul>
@@ -43,19 +45,27 @@ function IndicatorGroupSection({ group, renderState, renderInfo }: IndicatorGrou
   );
 }
 
-export function IndicatorList({ renderState, renderInfo }: IndicatorListProps) {
+export function IndicatorList({ renderState }: IndicatorListProps) {
   const { resetToDefaults } = useIndicatorToggles();
+  const [infoLayers] = useState(createInfoLayerStore);
   return (
-    <aside className={styles.list} aria-label="Indicators" data-component="features/indicators/IndicatorList">
-      <div className={styles.header}>
-        <h2 className={styles.title}>Indicators</h2>
-        <Button kind="ghost" size="sm" icon={<ResetIcon />} onClick={resetToDefaults}>
-          Reset to defaults
-        </Button>
-      </div>
-      {INDICATOR_GROUPS.map((group) => (
-        <IndicatorGroupSection key={group.id} group={group} renderState={renderState} renderInfo={renderInfo} />
-      ))}
-    </aside>
+    <InfoLayerContext value={infoLayers}>
+      <aside
+        className={styles.list}
+        aria-label="Indicators"
+        data-component="features/indicators/IndicatorList"
+        data-indicator-list=""
+      >
+        <div className={styles.header}>
+          <h2 className={styles.title}>Indicators</h2>
+          <Button kind="ghost" size="sm" icon={<ResetIcon />} onClick={resetToDefaults}>
+            Reset to defaults
+          </Button>
+        </div>
+        {INDICATOR_GROUPS.map((group) => (
+          <IndicatorGroupSection key={group.id} group={group} renderState={renderState} />
+        ))}
+      </aside>
+    </InfoLayerContext>
   );
 }

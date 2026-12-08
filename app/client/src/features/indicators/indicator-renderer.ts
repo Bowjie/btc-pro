@@ -102,12 +102,19 @@ function pointAt(
 ): ChartSeriesPoint {
   const time = times[index];
   const value = values[index];
-  if (positiveOnly && !(value > 0)) return { time, value: NaN };
-  if (line.draw !== 'histogram' || !Number.isFinite(value)) return { time, value };
+  if (!isDrawable(value, positiveOnly)) return { time };
+  if (line.draw !== 'histogram') {
+    const gapAfter = positiveOnly && index + 1 < times.length && !isDrawable(values[index + 1], positiveOnly);
+    return gapAfter ? { time, value, gapAfter } : { time, value };
+  }
   if (line.colorBy === 'sign') return { time, value, color: value >= 0 ? line.color : line.downColor };
   const candle = candles.length === times.length ? candles[index] : undefined;
-  if (value === 0) return { time, value: NaN };
+  if (value === 0) return { time };
   return { time, value, color: !candle || candle.close >= candle.open ? line.color : line.downColor };
+}
+
+function isDrawable(value: number, positiveOnly: boolean): boolean {
+  return positiveOnly ? value > 0 : Number.isFinite(value);
 }
 
 class IndicatorDrawing {
@@ -289,10 +296,12 @@ class IndicatorDrawing {
     const times = result.times;
     const positiveOnly = this.pane === null && this.context.positiveOnly();
     const last = times.length - 1;
+    const from =
+      positiveOnly && snapshot.changedFrom <= last ? Math.max(0, snapshot.changedFrom - 1) : snapshot.changedFrom;
     for (const { line, series } of this.series) {
       const values = lines[line.key];
       if (!values) continue;
-      for (let index = snapshot.changedFrom; index <= last; index += 1) {
+      for (let index = from; index <= last; index += 1) {
         series.update(pointAt(line, values, times, snapshot.candles, index, positiveOnly), index < last);
       }
     }

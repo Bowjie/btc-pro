@@ -1,13 +1,11 @@
 import {
   PriceScaleMode,
   type IChartApiBase,
-  type IPanePrimitive,
   type IPrimitivePaneRenderer,
   type IPrimitivePaneView,
   type ISeriesApi,
   type ISeriesPrimitive,
   type ISeriesPrimitiveAxisView,
-  type PaneAttachedParameter,
   type PrimitivePaneViewZOrder,
   type SeriesAttachedParameter,
   type SeriesType,
@@ -26,6 +24,8 @@ const PILL_BORDER = 1;
 const MARKER_RADIUS = 5;
 const MARKER_RING = 2.5;
 const MARKER_LABEL_GAP = 6;
+const RING_CLEARANCE = 2;
+const HALVING_LABEL_SLOTS = 4;
 const TIME_LABEL_OFFSET_X = 7;
 const TIME_LABEL_BOTTOM = 34;
 const DOT_GAP = 5;
@@ -56,44 +56,48 @@ function labelFont(): string {
 
 function drawPill(
   context: CanvasRenderingContext2D,
-  left: number,
-  top: number,
+  rect: LabelRect,
   text: string,
   textColor: string,
   fill: string,
   border: string | null,
 ): void {
-  const padding = readTokenNumber('--space-2');
-  const width = Math.ceil(context.measureText(text).width) + padding * 2 + (border ? PILL_BORDER * 2 : 0);
-  const height = PILL_HEIGHT + (border ? PILL_BORDER * 2 : 0);
+  const width = rect.right - rect.left;
+  const height = rect.bottom - rect.top;
   context.beginPath();
-  context.roundRect(left, top, width, height, height / 2);
+  context.roundRect(rect.left, rect.top, width, height, height / 2);
   context.fillStyle = fill;
   context.fill();
   if (border) {
     context.lineWidth = PILL_BORDER;
     context.strokeStyle = border;
     context.beginPath();
-    context.roundRect(left + PILL_BORDER / 2, top + PILL_BORDER / 2, width - PILL_BORDER, height - PILL_BORDER, height / 2);
+    context.roundRect(
+      rect.left + PILL_BORDER / 2,
+      rect.top + PILL_BORDER / 2,
+      width - PILL_BORDER,
+      height - PILL_BORDER,
+      height / 2,
+    );
     context.stroke();
   }
   context.fillStyle = textColor;
   context.textBaseline = 'middle';
-  context.textAlign = 'left';
-  context.fillText(text, left + width / 2 - context.measureText(text).width / 2, top + height / 2);
-}
-
-function pillWidth(context: CanvasRenderingContext2D, text: string, bordered: boolean): number {
-  return Math.ceil(context.measureText(text).width) + readTokenNumber('--space-2') * 2 + (bordered ? PILL_BORDER * 2 : 0);
+  context.textAlign = 'center';
+  context.fillText(text, rect.left + width / 2, rect.top + height / 2);
 }
 
 class StaticView implements IPrimitivePaneView {
   private readonly order: PrimitivePaneViewZOrder;
   private readonly paneRenderer: IPrimitivePaneRenderer;
 
-  constructor(order: PrimitivePaneViewZOrder, draw: (target: RenderTarget) => void) {
+  constructor(
+    order: PrimitivePaneViewZOrder,
+    draw: (target: RenderTarget) => void,
+    drawBackground?: (target: RenderTarget) => void,
+  ) {
     this.order = order;
-    this.paneRenderer = { draw };
+    this.paneRenderer = drawBackground ? { draw, drawBackground } : { draw };
   }
 
   zOrder(): PrimitivePaneViewZOrder {
@@ -198,22 +202,59 @@ export interface LabelRect {
   bottom: number;
 }
 
+interface PointAnchor {
+  marker: ChartPointMarker;
+  x: number;
+  y: number;
+}
+
+interface TimeAnchor {
+  marker: ChartTimeMarker;
+  x: number;
+}
+
+interface MarkerLayout {
+  pills: ReadonlyMap<ChartPointMarker, LabelRect>;
+  halvings: ReadonlyMap<ChartTimeMarker, LabelRect>;
+}
+
 interface PillCandidate {
   marker: ChartPointMarker;
   rect: LabelRect;
 }
 
+const EMPTY_LAYOUT: MarkerLayout = { pills: new Map(), halvings: new Map() };
+
 function overlaps(a: LabelRect, b: LabelRect): boolean {
   return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
+function ringRect(anchor: PointAnchor): LabelRect {
+  const reach = MARKER_RADIUS + RING_CLEARANCE;
+  return { left: anchor.x - reach, top: anchor.y - reach, right: anchor.x + reach, bottom: anchor.y + reach };
+}
+
+function pillRect(anchor: PointAnchor, width: number): LabelRect {
+  const height = PILL_HEIGHT + PILL_BORDER * 2;
+  const top =
+    anchor.marker.placement === 'below'
+      ? anchor.y + MARKER_RADIUS + MARKER_LABEL_GAP
+      : anchor.y - MARKER_RADIUS - MARKER_LABEL_GAP - height;
+  return { left: anchor.x - width / 2, top, right: anchor.x + width / 2, bottom: top + height };
 }
 
 export class MarkerLabelBoard {
   private readonly points = new Set<PointMarkersPrimitive>();
   private readonly times = new Set<TimeMarkersPrimitive>();
-  private exclusion: LabelRect | null = null;
+  private readonly textWidths = new Map<string, number>();
+  private readonly exclusions = new Map<string, LabelRect>();
+  private version = 0;
+  private layoutKey: string | null = null;
+  private layout: MarkerLayout = EMPTY_LAYOUT;
+  private fontStatus: FontFaceSetLoadStatus | null = null;
 
-  setExclusion(rect: LabelRect | null): void {
-    const current = this.exclusion;
+  setExclusion(id: string, rect: LabelRect | null): void {
+    const current = this.exclusions.get(id) ?? null;
     if (
       current === rect ||
       (current &&
@@ -225,41 +266,111 @@ export class MarkerLabelBoard {
     ) {
       return;
     }
-    this.exclusion = rect;
+    if (rect) this.exclusions.set(id, rect);
+    else this.exclusions.delete(id);
+    this.invalidate();
     for (const primitive of this.points) primitive.refresh();
+    for (const primitive of this.times) primitive.refresh();
+  }
+
+  invalidate(): void {
+    this.version += 1;
   }
 
   addPoints(primitive: PointMarkersPrimitive): void {
     this.points.add(primitive);
+    this.invalidate();
   }
 
   removePoints(primitive: PointMarkersPrimitive): void {
     this.points.delete(primitive);
+    this.invalidate();
   }
 
   addTimes(primitive: TimeMarkersPrimitive): void {
     this.times.add(primitive);
+    this.invalidate();
   }
 
   removeTimes(primitive: TimeMarkersPrimitive): void {
     this.times.delete(primitive);
+    this.invalidate();
   }
 
-  acceptedPills(context: CanvasRenderingContext2D, width: number, height: number): Set<ChartPointMarker> {
-    const reserved: LabelRect[] = this.exclusion ? [this.exclusion] : [];
-    for (const primitive of this.times) reserved.push(...primitive.labelRects(context, height));
-    const candidates: PillCandidate[] = [];
-    for (const primitive of this.points) candidates.push(...primitive.pillCandidates(context));
+  placement(context: CanvasRenderingContext2D, width: number, height: number): MarkerLayout {
+    const pointAnchors: PointAnchor[] = [];
+    const timeAnchors: TimeAnchor[] = [];
+    for (const primitive of this.points) pointAnchors.push(...primitive.anchors());
+    for (const primitive of this.times) timeAnchors.push(...primitive.anchors());
+    const parts: number[] = [width, height, this.version];
+    for (const anchor of pointAnchors) parts.push(anchor.x, anchor.y);
+    for (const anchor of timeAnchors) parts.push(anchor.x);
+    const fontStatus = document.fonts.status;
+    if (fontStatus !== this.fontStatus) {
+      this.fontStatus = fontStatus;
+      this.textWidths.clear();
+    }
+    const key = `${fontStatus}:${parts.join(',')}`;
+    if (key === this.layoutKey) return this.layout;
+    this.layoutKey = key;
+    this.layout = this.place(context, width, height, pointAnchors, timeAnchors);
+    return this.layout;
+  }
+
+  private place(
+    context: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    pointAnchors: readonly PointAnchor[],
+    timeAnchors: readonly TimeAnchor[],
+  ): MarkerLayout {
+    context.font = labelFont();
+    const padding = readTokenNumber('--space-2');
+    const slotGap = readTokenNumber('--space-1');
+    const lineWidth = readTokenNumber('--stroke-line');
+    const reserved: LabelRect[] = [...this.exclusions.values()];
+    for (const anchor of pointAnchors) reserved.push(ringRect(anchor));
+    const halvings = new Map<ChartTimeMarker, LabelRect>();
+    const base = height - TIME_LABEL_BOTTOM - PILL_HEIGHT;
+    const visibleLines = timeAnchors
+      .filter((anchor) => anchor.x >= -lineWidth && anchor.x <= width + lineWidth)
+      .sort((a, b) => a.x - b.x);
+    for (const anchor of visibleLines) {
+      const left = anchor.x + TIME_LABEL_OFFSET_X;
+      const right = left + this.textWidth(context, anchor.marker.label) + padding * 2;
+      for (let slot = 0; slot < HALVING_LABEL_SLOTS; slot += 1) {
+        const top = base - slot * (PILL_HEIGHT + slotGap);
+        if (top <= 0) break;
+        const rect = { left, top, right, bottom: top + PILL_HEIGHT };
+        if (reserved.some((other) => overlaps(rect, other))) continue;
+        reserved.push(rect);
+        halvings.set(anchor.marker, rect);
+        break;
+      }
+    }
+    const candidates: PillCandidate[] = pointAnchors.map((anchor) => ({
+      marker: anchor.marker,
+      rect: pillRect(anchor, this.textWidth(context, anchor.marker.label) + padding * 2 + PILL_BORDER * 2),
+    }));
     candidates.sort((a, b) => a.rect.left - b.rect.left);
-    const accepted = new Set<ChartPointMarker>();
-    for (const candidate of candidates) {
-      const { rect } = candidate;
+    const pills = new Map<ChartPointMarker, LabelRect>();
+    for (const { marker, rect } of candidates) {
       if (rect.left < 0 || rect.top < 0 || rect.right > width || rect.bottom > height) continue;
       if (reserved.some((other) => overlaps(rect, other))) continue;
       reserved.push(rect);
-      accepted.add(candidate.marker);
+      pills.set(marker, rect);
     }
-    return accepted;
+    return { pills, halvings };
+  }
+
+  private textWidth(context: CanvasRenderingContext2D, text: string): number {
+    const key = `${context.font}\n${text}`;
+    let width = this.textWidths.get(key);
+    if (width === undefined) {
+      width = Math.ceil(context.measureText(text).width);
+      this.textWidths.set(key, width);
+    }
+    return width;
   }
 }
 
@@ -273,7 +384,13 @@ export class PointMarkersPrimitive implements ISeriesPrimitive<Time> {
 
   constructor(board: MarkerLabelBoard) {
     this.board = board;
-    this.views = [new StaticView('top', (target) => this.draw(target))];
+    this.views = [
+      new StaticView(
+        'top',
+        (target) => this.drawPills(target),
+        (target) => this.drawRings(target),
+      ),
+    ];
   }
 
   attached(param: SeriesAttachedParameter<Time>): void {
@@ -296,6 +413,7 @@ export class PointMarkersPrimitive implements ISeriesPrimitive<Time> {
 
   setMarkers(markers: readonly ChartPointMarker[]): void {
     this.markers = markers;
+    this.board.invalidate();
     this.requestUpdate?.();
   }
 
@@ -303,63 +421,54 @@ export class PointMarkersPrimitive implements ISeriesPrimitive<Time> {
     this.requestUpdate?.();
   }
 
-  private position(marker: ChartPointMarker): [number, number] | null {
+  anchors(): PointAnchor[] {
     const chart = this.chart;
     const series = this.series;
-    if (!chart || !series) return null;
-    const x = chart.timeScale().timeToCoordinate(marker.time as UTCTimestamp);
-    const y = series.priceToCoordinate(marker.price);
-    return x === null || y === null || !Number.isFinite(y) ? null : [x, y];
-  }
-
-  pillCandidates(context: CanvasRenderingContext2D): PillCandidate[] {
-    const candidates: PillCandidate[] = [];
-    const height = PILL_HEIGHT + PILL_BORDER * 2;
+    if (!chart || !series) return [];
+    const timeScale = chart.timeScale();
+    const anchors: PointAnchor[] = [];
     for (const marker of this.markers) {
-      const position = this.position(marker);
-      if (!position) continue;
-      const [x, y] = position;
-      const width = pillWidth(context, marker.label, true);
-      const top =
-        marker.placement === 'below' ? y + MARKER_RADIUS + MARKER_LABEL_GAP : y - MARKER_RADIUS - MARKER_LABEL_GAP - height;
-      candidates.push({ marker, rect: { left: x - width / 2, top, right: x + width / 2, bottom: top + height } });
+      const x = timeScale.timeToCoordinate(marker.time as UTCTimestamp);
+      const y = series.priceToCoordinate(marker.price);
+      if (x === null || y === null || !Number.isFinite(y)) continue;
+      anchors.push({ marker, x, y });
     }
-    return candidates;
+    return anchors;
   }
 
-  private draw(target: RenderTarget): void {
+  private drawRings(target: RenderTarget): void {
     if (!this.chart || !this.series || this.markers.length === 0) return;
     const surface = resolveColor('--color-surface-chart');
-    const raised = resolveColor('--color-surface-raised');
-    const text = resolveColor('--color-text-primary');
     target.useMediaCoordinateSpace(({ context, mediaSize }) => {
-      context.font = labelFont();
-      const accepted = this.board.acceptedPills(context, mediaSize.width, mediaSize.height);
-      for (const marker of this.markers) {
-        const position = this.position(marker);
-        if (!position) continue;
-        const [x, y] = position;
+      for (const { marker, x, y } of this.anchors()) {
         if (x < -MARKER_RADIUS || x > mediaSize.width + MARKER_RADIUS) continue;
-        const color = resolveColor(marker.color);
         context.beginPath();
         context.arc(x, y, MARKER_RADIUS - MARKER_RING / 2, 0, Math.PI * 2);
         context.fillStyle = surface;
         context.fill();
         context.lineWidth = MARKER_RING;
-        context.strokeStyle = color;
+        context.strokeStyle = resolveColor(marker.color);
         context.stroke();
-        if (!accepted.has(marker)) continue;
-        const height = PILL_HEIGHT + PILL_BORDER * 2;
-        const width = pillWidth(context, marker.label, true);
-        const top =
-          marker.placement === 'below' ? y + MARKER_RADIUS + MARKER_LABEL_GAP : y - MARKER_RADIUS - MARKER_LABEL_GAP - height;
-        drawPill(context, x - width / 2, top, marker.label, text, raised, color);
+      }
+    });
+  }
+
+  private drawPills(target: RenderTarget): void {
+    if (!this.chart || !this.series || this.markers.length === 0) return;
+    const raised = resolveColor('--color-surface-raised');
+    const text = resolveColor('--color-text-primary');
+    target.useMediaCoordinateSpace(({ context, mediaSize }) => {
+      const { pills } = this.board.placement(context, mediaSize.width, mediaSize.height);
+      context.font = labelFont();
+      for (const marker of this.markers) {
+        const rect = pills.get(marker);
+        if (rect) drawPill(context, rect, marker.label, text, raised, resolveColor(marker.color));
       }
     });
   }
 }
 
-export class TimeMarkersPrimitive implements IPanePrimitive<Time> {
+export class TimeMarkersPrimitive implements ISeriesPrimitive<Time> {
   private chart: IChartApiBase<Time> | null = null;
   private requestUpdate: (() => void) | null = null;
   private markers: readonly ChartTimeMarker[] = [];
@@ -368,10 +477,17 @@ export class TimeMarkersPrimitive implements IPanePrimitive<Time> {
 
   constructor(board: MarkerLabelBoard) {
     this.board = board;
-    this.views = [new StaticView('top', (target) => this.draw(target))];
+    this.views = [
+      new StaticView(
+        'normal',
+        () => undefined,
+        (target) => this.drawLines(target),
+      ),
+      new StaticView('top', (target) => this.drawLabels(target)),
+    ];
   }
 
-  attached(param: PaneAttachedParameter<Time>): void {
+  attached(param: SeriesAttachedParameter<Time>): void {
     this.chart = param.chart;
     this.requestUpdate = param.requestUpdate;
     this.board.addTimes(this);
@@ -389,36 +505,32 @@ export class TimeMarkersPrimitive implements IPanePrimitive<Time> {
 
   setMarkers(markers: readonly ChartTimeMarker[]): void {
     this.markers = markers;
+    this.board.invalidate();
     this.requestUpdate?.();
   }
 
-  labelRects(context: CanvasRenderingContext2D, height: number): LabelRect[] {
-    const chart = this.chart;
-    if (!chart) return [];
-    const top = height - TIME_LABEL_BOTTOM - PILL_HEIGHT;
-    if (top <= 0) return [];
-    const rects: LabelRect[] = [];
-    for (const marker of this.markers) {
-      const x = chart.timeScale().timeToCoordinate(marker.time as UTCTimestamp);
-      if (x === null) continue;
-      const left = x + TIME_LABEL_OFFSET_X;
-      rects.push({ left, top, right: left + pillWidth(context, marker.label, false), bottom: top + PILL_HEIGHT });
-    }
-    return rects;
+  refresh(): void {
+    this.requestUpdate?.();
   }
 
-  private draw(target: RenderTarget): void {
+  anchors(): TimeAnchor[] {
     const chart = this.chart;
-    if (!chart || this.markers.length === 0) return;
+    if (!chart) return [];
     const timeScale = chart.timeScale();
-    const raised = resolveColor('--color-surface-raised');
-    const text = resolveColor('--color-text-secondary');
+    const anchors: TimeAnchor[] = [];
+    for (const marker of this.markers) {
+      const x = timeScale.timeToCoordinate(marker.time as UTCTimestamp);
+      if (x !== null) anchors.push({ marker, x });
+    }
+    return anchors;
+  }
+
+  private drawLines(target: RenderTarget): void {
+    if (!this.chart || this.markers.length === 0) return;
     const strokeWidth = readTokenNumber('--stroke-line');
     target.useMediaCoordinateSpace(({ context, mediaSize }) => {
-      context.font = labelFont();
-      for (const marker of this.markers) {
-        const x = timeScale.timeToCoordinate(marker.time as UTCTimestamp);
-        if (x === null || x < -strokeWidth || x > mediaSize.width + strokeWidth) continue;
+      for (const { marker, x } of this.anchors()) {
+        if (x < -strokeWidth || x > mediaSize.width + strokeWidth) continue;
         context.save();
         context.beginPath();
         context.lineWidth = strokeWidth;
@@ -429,8 +541,20 @@ export class TimeMarkersPrimitive implements IPanePrimitive<Time> {
         context.lineTo(x, mediaSize.height);
         context.stroke();
         context.restore();
-        const top = mediaSize.height - TIME_LABEL_BOTTOM - PILL_HEIGHT;
-        if (top > 0) drawPill(context, x + TIME_LABEL_OFFSET_X, top, marker.label, text, raised, null);
+      }
+    });
+  }
+
+  private drawLabels(target: RenderTarget): void {
+    if (!this.chart || this.markers.length === 0) return;
+    const raised = resolveColor('--color-surface-raised');
+    const text = resolveColor('--color-text-secondary');
+    target.useMediaCoordinateSpace(({ context, mediaSize }) => {
+      const { halvings } = this.board.placement(context, mediaSize.width, mediaSize.height);
+      context.font = labelFont();
+      for (const marker of this.markers) {
+        const rect = halvings.get(marker);
+        if (rect) drawPill(context, rect, marker.label, text, raised, null);
       }
     });
   }

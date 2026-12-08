@@ -1,0 +1,6 @@
+.panel {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: var(--space-card-gap);
+}

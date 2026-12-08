@@ -53,8 +53,9 @@ export interface ChartFixedRange {
 
 export interface ChartSeriesPoint {
   time: number;
-  value: number;
+  value?: number;
   color?: ColorToken;
+  gapAfter?: boolean;
 }
 
 export interface ChartMarker {

@@ -1,6 +1,6 @@
 # CR — Soft, friendly look and hover hints on indicators
 
-Status: approved (2026-12-08)
+Status: implemented (2026-12-08, feature `btc-chart`)
 Requested by: owner, 2026-12-08
 
 ## Request
@@ -75,5 +75,6 @@ Hint text, exactly as shown:
 
 ## Implemented by
 
-`tasks/todo/btc-chart/02-confluence-hints.md`, the chunk that finishes this CR. Its docs-sync step updates CONF-6,
-the index row and the change log. The visual direction is applied from chunk 00 on, through the design tokens.
+`tasks/done/btc-chart/02-confluence-hints.md`, the chunk that finished this CR. The visual direction is applied from
+chunk 00 on, through the design tokens. Commit: not yet committed (the owner commits after review). Functionality docs
+synced: CONF-6 (area file, index change log).

@@ -40,9 +40,9 @@ export function IndicatorRow({ definition, on, blocked, onToggle, state, info }:
           {state}
         </span>
       ) : null}
-      <span className={styles.infoSlot} data-slot="info">
+      <div className={styles.infoSlot} data-slot="info">
         {info}
-      </span>
+      </div>
       <ToggleSwitch
         checked={on}
         label={`Show ${definition.name}`}

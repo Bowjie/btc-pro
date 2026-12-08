@@ -43,7 +43,8 @@ import type {
 import {
   AxisLabelsPrimitive,
   BandPrimitive,
-  MarkerLabelBoard,   PointMarkersPrimitive,
+  MarkerLabelBoard,
+  PointMarkersPrimitive,
   TimeMarkersPrimitive,
   type LabelRect,
 } from './chart-primitives';
@@ -81,6 +82,7 @@ export interface ChartHandleInternal extends ChartHandle {
   notifyLayout(): void;
   keepLowerPanesLinear(): void;
   setLegendExclusion(rect: LabelRect | null): void;
+  setResetExclusion(rect: LabelRect | null): void;
   setCrosshairTime(time: number | null): void;
   dispose(): void;
 }
@@ -149,7 +151,8 @@ function autoscaleProvider(options: ChartSeriesOptions, autoscale: boolean): Aut
   };
 }
 
-function pointMapper(opacity: number) {
+function pointMapper(options: ChartSeriesOptions) {
+  const opacity = options.opacity ?? 1;
   const colors = new Map<string, string>();
   const colorOf = (token: ChartSeriesPoint['color'] & string) => {
     let color = colors.get(token);
@@ -159,14 +162,17 @@ function pointMapper(opacity: number) {
     }
     return color;
   };
+  const hidden = options.kind === 'line' ? resolveColor(options.color, 0) : null;
   return (point: ChartSeriesPoint) => {
     const time = point.time as UTCTimestamp;
-    if (!Number.isFinite(point.value)) return { time };
-    return point.color ? { time, value: point.value, color: colorOf(point.color) } : { time, value: point.value };
+    const value = point.value;
+    if (value === undefined || !Number.isFinite(value)) return { time };
+    if (point.gapAfter && hidden !== null) return { time, value, color: hidden };
+    return point.color ? { time, value, color: colorOf(point.color) } : { time, value };
   };
 }
 
-export function createChartHandle(chart: IChartApi): ChartHandleInternal {
+export function createChartHandle(chart: IChartApi, priceSeries: ISeriesApi<SeriesType>): ChartHandleInternal {
   let disposed = false;
   const legend = new ValueStore<readonly ChartLegendLine[]>([]);
   const crosshair = new ValueStore<number | null>(null);
@@ -246,7 +252,7 @@ export function createChartHandle(chart: IChartApi): ChartHandleInternal {
     if (options.pane !== 'price' && (!record || record.removed)) return INERT_SERIES;
     const paneIndex = record ? record.api.paneIndex() : 0;
     const series = createSeries(options, paneIndex);
-    const toPoint = pointMapper(options.opacity ?? 1);
+    const toPoint = pointMapper(options);
     notifyLayout();
     let markers: ISeriesMarkersPluginApi<Time> | null = null;
     let removed = false;
@@ -401,10 +407,8 @@ export function createChartHandle(chart: IChartApi): ChartHandleInternal {
 
   const addTimeMarkers = (): ChartTimeMarkers => {
     if (!usable()) return INERT_MARKERS;
-    const pane = chart.panes()[0];
-    if (!pane) return INERT_MARKERS;
     const primitive = new TimeMarkersPrimitive(labelBoard);
-    pane.attachPrimitive(primitive);
+    priceSeries.attachPrimitive(primitive);
     let removed = false;
     return {
       setMarkers(list) {
@@ -413,7 +417,7 @@ export function createChartHandle(chart: IChartApi): ChartHandleInternal {
       remove() {
         if (removed) return;
         removed = true;
-        if (usable()) pane.detachPrimitive(primitive);
+        if (usable()) priceSeries.detachPrimitive(primitive);
       },
     };
   };
@@ -486,7 +490,10 @@ export function createChartHandle(chart: IChartApi): ChartHandleInternal {
     notifyLayout,
     keepLowerPanesLinear,
     setLegendExclusion(rect) {
-      labelBoard.setExclusion(rect);
+      labelBoard.setExclusion('legend', rect);
+    },
+    setResetExclusion(rect) {
+      labelBoard.setExclusion('reset-view', rect);
     },
     setCrosshairTime(time) {
       crosshair.set(time);

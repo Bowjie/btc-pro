@@ -55,7 +55,8 @@ export function DataStatusIndicator(props: DataStatusIndicatorProps): JSX.Elemen
       if (root && event.target instanceof Node && !root.contains(event.target)) setOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
       setOpen(false);
       pillRef.current?.focus();
     };
