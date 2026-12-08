@@ -10,6 +10,7 @@ pointed at instead of assuming a layout. Read the agent file before delegating s
 | `frontend`             | web client                               | `app/client`                                      | `backend`, and the screen's mockup exists   |
 | `angular-dev`          | web client, when it is Angular           | `app/client`                                      | `backend`, and the screen's mockup exists   |
 | `nextjs-dev`           | web client, when it is Next.js           | `app/client`                                      | `backend`, and the screen's mockup exists   |
+| `react-dev`            | web client, when it is plain React       | `app/client`                                      | `backend`, and the screen's mockup exists   |
 | `mobile`               | mobile app                               | `app/mobile`                                      | `backend`, and the screen's mockup exists   |
 | `researcher`           | research for a decision                  | `docs/research/<topic>.md`                        | nothing; run it before the decision         |
 | `code-reviewer`        | reviews a diff (read-only)               | its report only                                   | the code it reviews                         |
@@ -18,6 +19,9 @@ pointed at instead of assuming a layout. Read the agent file before delegating s
 | `seo-specialist`       | SEO audit, fixes when the brief asks     | `docs/seo/<YYYY-MM-DD>-report.md`, `app/client`   | on demand, e.g. before a launch             |
 | `production-readiness` | go / no-go before a launch               | `docs/production-readiness/<YYYY-MM-DD>-report.md` | on demand, e.g. before a launch            |
 
+- `angular-dev`, `nextjs-dev`, and `react-dev` (React without Next.js) replace `frontend` when the web client uses
+  their framework, and follow its file in `.claude/rules/`. `frontend` is for any other web stack. Wherever this file
+  or a chunk file says `frontend`, use the agent for the client's stack.
 - Unit tests, once allowed (see "Unit Test Rules"), go in `app/__tests__/api`, `app/__tests__/client`, and
   `app/__tests__/mobile`.
 - `docs/design-system/<name>/` holds the UI mockups I provide: the visual source of truth for `frontend` and `mobile`.
@@ -45,8 +49,8 @@ pointed at instead of assuming a layout. Read the agent file before delegating s
 
 Every chunk that changes application code runs this loop. Each loop has a cap of **3 rounds**.
 
-1. **Write**: the writer agents (`dba`, `backend`, `frontend`, `angular-dev`, `nextjs-dev`, `mobile`) build the
-   chunk. Each one ends with the chunk's verification command passing.
+1. **Write**: the writer agents (`dba`, `backend`, `frontend`, `angular-dev`, `nextjs-dev`, `react-dev`, `mobile`)
+   build the chunk. Each one ends with the chunk's verification command passing.
 2. **Review loop**: `code-reviewer` reviews the chunk's diff against the chunk's functionality entries and CR.
    - PASS: no bug or security findings, and no critical or high findings. Medium and low smells or simplifications
      are fixed in the same round where cheap, or skipped with a reason. They never trigger another round on their
