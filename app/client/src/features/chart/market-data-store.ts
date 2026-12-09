@@ -79,6 +79,26 @@ function mergeForming(local: Candle, rest: Candle, keepLocalClose: boolean): Can
   };
 }
 
+function latestCandle(local: Candle | null, rest: Candle, keepLocalClose: boolean): Candle {
+  if (!local || rest.time > local.time) return { ...rest };
+  if (rest.time === local.time) return mergeForming(local, rest, keepLocalClose);
+  return local;
+}
+
+function candleFromTrade(day: number, trade: Trade): Candle {
+  return { time: day, open: trade.price, high: trade.price, low: trade.price, close: trade.price, volume: trade.amount };
+}
+
+function withTrade(candle: Candle, trade: Trade): Candle {
+  return {
+    ...candle,
+    close: trade.price,
+    high: Math.max(candle.high, trade.price),
+    low: Math.min(candle.low, trade.price),
+    volume: candle.volume + trade.amount,
+  };
+}
+
 export class MarketDataStore {
   private readonly listeners = new Set<() => void>();
   private snapshot: MarketSnapshot;
@@ -96,7 +116,7 @@ export class MarketDataStore {
   private forming: Candle | null = null;
   private historyReady = false;
   private catchUpNeeded = false;
-  private bufferedTrade: Trade | null = null;
+  private pendingCandle: Candle | null = null;
   private lastTradeAppliedAt = 0;
   private historyController: AbortController | null = null;
   private refetchController: AbortController | null = null;
@@ -108,7 +128,15 @@ export class MarketDataStore {
   private cacheRead: Promise<CacheReadResult> | null = null;
 
   private startedAt: number | null = null;
-  private history: HistoryState = { phase: 'idle', pagesLoaded: 0, pagesTotal: 0, fromCache: false, offline: false, failedAt: null };
+  private history: HistoryState = {
+    phase: 'idle',
+    pagesLoaded: 0,
+    pagesTotal: 0,
+    fromCache: false,
+    offline: false,
+    cacheOnly: false,
+    failedAt: null,
+  };
   private feedState: FeedState = { stream: 'idle', downSince: null, deliveredSinceDrop: false, firstLiveAt: null };
   private price: PriceState = { value: null, updatedAt: null, dayOpen: null };
   private cache: CacheState = { present: false, writtenAt: null };
@@ -182,7 +210,7 @@ export class MarketDataStore {
   }
 
   private readonly handleVisibility = () => {
-    if (document.visibilityState === 'visible' && this.historyReady) this.feed?.resync();
+    if (document.visibilityState === 'visible' && this.liveCandles()) this.feed?.resync();
   };
 
   private async loadFromCache(generation: number): Promise<void> {
@@ -209,7 +237,8 @@ export class MarketDataStore {
     this.historyController = controller;
     const base = this.closed;
     const requestedAt = Date.now();
-    const from = base.length > 0 ? base[base.length - 1].time : FIRST_DAILY_CANDLE_TIME;
+    const confirmed = base.findLast((candle) => !this.localDays.has(candle.time));
+    const from = confirmed ? confirmed.time : FIRST_DAILY_CANDLE_TIME;
     this.history = { ...this.history, phase: 'loading', pagesLoaded: 0, fromCache: base.length > 0 || this.forming !== null };
     this.sources = { ...this.sources, candles: { kind: 'pending' } };
     this.emit(true);
@@ -227,6 +256,7 @@ export class MarketDataStore {
       .then((fetched) => {
         if (generation !== this.generation) return;
         if (base.length === 0 && fetched.length === 0) throw new SourceError('no candles in response');
+        this.historyController = null;
         this.applyHistory(base, fetched, requestedAt);
       })
       .catch((error: unknown) => {
@@ -234,8 +264,16 @@ export class MarketDataStore {
         const reason = failureReason(error);
         console.error(`[Candles] Bitstamp price history could not be loaded: ${reason}`);
         const offline = this.closed.length === 0 && !this.forming;
-        this.history = { ...this.history, phase: 'failed', offline: offline || this.history.offline, failedAt: Date.now() };
+        const cacheOnly = !this.historyReady && !offline;
+        this.history = {
+          ...this.history,
+          phase: 'failed',
+          offline: offline || this.history.offline,
+          cacheOnly,
+          failedAt: Date.now(),
+        };
         this.sources = { ...this.sources, candles: { kind: 'failed', reason, at: Date.now() } };
+        if (cacheOnly) this.formFromPending();
         this.emit(true);
       })
       .finally(() => {
@@ -253,32 +291,31 @@ export class MarketDataStore {
     if (newest) {
       closed = merged.slice(0, -1);
       if (local && local.time > newest.time) {
-        closed = merged;
+        closed = [...merged, ...this.closed.filter((candle) => candle.time > newest.time)];
       } else if (local && local.time === newest.time) {
         forming = mergeForming(local, newest, this.lastTradeAppliedAt > requestedAt);
       } else {
         forming = { ...newest };
       }
     }
-    const buffered = this.bufferedTrade;
-    this.bufferedTrade = null;
-    if (buffered && forming && utcDayStart(buffered.time) === forming.time) {
-      forming = {
-        ...forming,
-        close: buffered.price,
-        high: Math.max(forming.high, buffered.price),
-        low: Math.min(forming.low, buffered.price),
-      };
+    const pending = this.pendingCandle;
+    this.pendingCandle = null;
+    if (pending && forming && pending.time === forming.time) {
+      forming = mergeForming(pending, forming, this.lastTradeAppliedAt > requestedAt);
     }
     this.closed = closed;
     this.forming = forming;
     const endedBeforeRequest = (time: number) => time >= firstFetched && time + DAY_SECONDS <= requestedAt / 1000;
     for (const time of [...this.localDays]) if (endedBeforeRequest(time)) this.localDays.delete(time);
     for (const time of [...this.failedRefetches]) if (endedBeforeRequest(time)) this.failedRefetches.delete(time);
+    const formingTime = forming ? forming.time : Number.POSITIVE_INFINITY;
+    const fetchedBeforeClose = fetched.filter((candle) => !endedBeforeRequest(candle.time)).map((candle) => candle.time);
+    const unconfirmed = [...new Set([...this.localDays, ...fetchedBeforeClose])].filter((time) => time < formingTime);
+    for (const time of unconfirmed) this.localDays.add(time);
     const wasOffline = this.history.offline;
     this.historyReady = true;
     this.catchUpNeeded = false;
-    this.history = { ...this.history, phase: 'ready', offline: false, failedAt: null };
+    this.history = { ...this.history, phase: 'ready', offline: false, cacheOnly: false, failedAt: null };
     this.sources = { ...this.sources, candles: this.candleSourceState() };
     if (wasOffline) {
       this.startedAt = Date.now();
@@ -287,6 +324,8 @@ export class MarketDataStore {
     if (forming) this.setPrice(forming.close);
     this.structureDirty = true;
     this.emit(true);
+    for (const time of unconfirmed) this.refetchClosed(time);
+    if (pending && forming && pending.time > forming.time) this.startNewDay(pending);
     if (fetched.length > 0) this.persist();
   }
 
@@ -375,24 +414,42 @@ export class MarketDataStore {
     }
   }
 
+  private liveCandles(): boolean {
+    return this.historyReady || this.history.cacheOnly;
+  }
+
+  private bufferTrade(trade: Trade): void {
+    const day = utcDayStart(trade.time);
+    const pending = this.pendingCandle;
+    if (!pending || day > pending.time) {
+      this.pendingCandle = candleFromTrade(day, trade);
+      this.lastTradeAppliedAt = Date.now();
+    } else if (day === pending.time) {
+      this.pendingCandle = withTrade(pending, trade);
+      this.lastTradeAppliedAt = Date.now();
+    }
+    this.setPrice(trade.price);
+    this.emit(false);
+  }
+
+  private formFromPending(): void {
+    const pending = this.pendingCandle;
+    this.pendingCandle = null;
+    const lastClosed = this.closed[this.closed.length - 1];
+    if (!pending || this.forming || (lastClosed && pending.time <= lastClosed.time)) return;
+    this.startNewDay(pending);
+  }
+
   private applyTrade(trade: Trade): void {
     this.markLivePrice();
-    if (!this.historyReady) {
-      this.setPrice(trade.price);
-      this.bufferedTrade = trade;
-      this.emit(false);
+    if (!this.liveCandles()) {
+      this.bufferTrade(trade);
       return;
     }
     const day = utcDayStart(trade.time);
     const forming = this.forming;
     if (forming && day === forming.time) {
-      this.forming = {
-        ...forming,
-        close: trade.price,
-        high: Math.max(forming.high, trade.price),
-        low: Math.min(forming.low, trade.price),
-        volume: forming.volume + trade.amount,
-      };
+      this.forming = withTrade(forming, trade);
       this.lastTradeAppliedAt = Date.now();
       this.setPrice(trade.price);
       this.tickDirty = true;
@@ -402,14 +459,7 @@ export class MarketDataStore {
     const lastClosed = this.closed[this.closed.length - 1];
     if ((forming && day < forming.time) || (!forming && lastClosed && day <= lastClosed.time)) return;
     this.lastTradeAppliedAt = Date.now();
-    this.startNewDay({
-      time: day,
-      open: trade.price,
-      high: trade.price,
-      low: trade.price,
-      close: trade.price,
-      volume: trade.amount,
-    });
+    this.startNewDay(candleFromTrade(day, trade));
   }
 
   private applyFormingCandle(candle: Candle, origin: FormingCandleOrigin, requestedAt: number): void {
@@ -418,8 +468,9 @@ export class MarketDataStore {
       this.sources = { ...this.sources, livePrice: { kind: 'ok', at: Date.now() } };
       this.markLivePrice();
     }
-    if (!this.historyReady) {
-      this.setPrice(candle.close);
+    if (!this.liveCandles()) {
+      this.pendingCandle = latestCandle(this.pendingCandle, candle, this.lastTradeAppliedAt > requestedAt);
+      this.setPrice(this.pendingCandle.close);
       this.emit(true);
       return;
     }
@@ -449,6 +500,7 @@ export class MarketDataStore {
     this.setPrice(next.close);
     this.structureDirty = true;
     this.emit(true);
+    if (this.history.cacheOnly) return;
     if (gap) {
       this.catchUpNeeded = true;
       this.loadHistory();
@@ -474,6 +526,7 @@ export class MarketDataStore {
         const restForming = forming ? candles.find((candle) => candle.time === forming.time) : undefined;
         if (forming && restForming) {
           this.forming = mergeForming(forming, restForming, this.lastTradeAppliedAt > requestedAt);
+          this.setPrice(this.forming.close);
         }
         this.localDays.delete(time);
         this.failedRefetches.delete(time);

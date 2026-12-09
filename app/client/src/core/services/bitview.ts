@@ -1,6 +1,6 @@
 import { DAY_SECONDS } from '../models/candle';
 import type { DatedPoint } from '../models/feed';
-import { FEED_TIMEOUT_MS, SourceError, readJson, requestOk } from './http';
+import { REQUEST_TIMEOUT_MS, SourceError, readJson, requestOk } from './http';
 
 const MVRV_Z_URL = 'https://bitview.space/api/series/mvrv_z/day1';
 const SERIES_EPOCH = 1_230_768_000;
@@ -29,6 +29,6 @@ export function parseMvrvZResponse(body: unknown): DatedPoint[] {
 }
 
 export async function fetchMvrvZ(signal?: AbortSignal): Promise<DatedPoint[]> {
-  const response = await requestOk(MVRV_Z_URL, signal, FEED_TIMEOUT_MS);
+  const response = await requestOk(MVRV_Z_URL, signal, REQUEST_TIMEOUT_MS);
   return parseMvrvZResponse(await readJson(response));
 }

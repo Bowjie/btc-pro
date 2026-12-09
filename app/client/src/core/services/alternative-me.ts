@@ -1,6 +1,6 @@
 import { utcDayStart } from '../models/candle';
 import type { FearGreedPoint } from '../models/feed';
-import { FEED_TIMEOUT_MS, SourceError, readJson, requestOk, toNumber } from './http';
+import { REQUEST_TIMEOUT_MS, SourceError, readJson, requestOk, toNumber } from './http';
 
 const FEAR_GREED_URL = 'https://api.alternative.me/fng/?limit=0';
 
@@ -29,6 +29,6 @@ export function parseFearGreedResponse(body: unknown): FearGreedPoint[] {
 }
 
 export async function fetchFearGreed(signal?: AbortSignal): Promise<FearGreedPoint[]> {
-  const response = await requestOk(FEAR_GREED_URL, signal, FEED_TIMEOUT_MS);
+  const response = await requestOk(FEAR_GREED_URL, signal, REQUEST_TIMEOUT_MS);
   return parseFearGreedResponse(await readJson(response));
 }

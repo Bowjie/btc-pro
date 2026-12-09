@@ -1,5 +1,5 @@
 import type { HalvingEstimate } from '../models/feed';
-import { FEED_TIMEOUT_MS, SourceError, readText, requestOk } from './http';
+import { REQUEST_TIMEOUT_MS, SourceError, readText, requestOk } from './http';
 
 const TIP_HEIGHT_URL = 'https://mempool.space/api/blocks/tip/height';
 const HEIGHT_PATTERN = /^\d+$/;
@@ -22,6 +22,6 @@ export function estimateNextHalving(height: number, requestedAt: number): Halvin
 }
 
 export async function fetchTipHeight(signal?: AbortSignal): Promise<number> {
-  const response = await requestOk(TIP_HEIGHT_URL, signal, FEED_TIMEOUT_MS);
+  const response = await requestOk(TIP_HEIGHT_URL, signal, REQUEST_TIMEOUT_MS);
   return parseTipHeight(await readText(response));
 }

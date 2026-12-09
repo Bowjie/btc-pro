@@ -1,5 +1,5 @@
 import { DAY_SECONDS, utcDayStart, type Candle, type Trade } from '../models/candle';
-import { SourceError, failureReason, isAbortError, readJson, requestOk, toNumber } from './http';
+import { REQUEST_TIMEOUT_MS, SourceError, failureReason, isAbortError, readJson, requestOk, toNumber } from './http';
 
 export { SourceError, failureReason, isAbortError };
 
@@ -53,7 +53,7 @@ async function requestOhlc(params: Record<string, number>, signal?: AbortSignal)
   const url = new URL(OHLC_URL);
   url.searchParams.set('step', String(DAY_SECONDS));
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
-  const response = await requestOk(url, signal);
+  const response = await requestOk(url, signal, REQUEST_TIMEOUT_MS);
   const body = await readJson(response);
   return parseOhlcResponse(body);
 }

@@ -1,0 +1,27 @@
+{
+  "capturedAt": "2026-12-08T09:08:17.000Z",
+  "capturedAtNote": "Latest capture among the fixtures. Bitstamp pages were captured live by chunk 00 QA before 2026-12-08T06:35Z (the last candle is the partial day 2026-12-08); Bitview mvrv_z/day1 at 2026-12-08T05:08:17Z (response Date header); alternative.me fng limit=0 at 2026-12-08T09:08:17Z (time_until_update 53503 s before the 2026-12-09T00:00Z update); mempool.space tip height at about 2026-12-08T05:08Z. The copies in the chunk 02 scratchpad were written at 2026-12-08T10:45Z.",
+  "blockHeight": 979242,
+  "candles": {
+    "file": "daily-candles.json",
+    "count": 5592,
+    "first": "2011-08-18",
+    "last": "2026-12-08",
+    "lastIsPartial": true
+  },
+  "fearGreed": {
+    "file": "alternative-me-fng.json",
+    "request": "https://api.alternative.me/fng/?limit=0",
+    "points": 3229,
+    "first": "2018-02-01",
+    "last": "2026-12-08"
+  },
+  "mvrvZ": {
+    "file": "bitview-mvrv_z-day1.json",
+    "request": "https://bitview.space/api/series/mvrv_z/day1",
+    "epoch": "2009-01-01",
+    "start": 0,
+    "length": 6551,
+    "last": "2026-12-08"
+  }
+}

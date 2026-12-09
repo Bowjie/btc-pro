@@ -1,0 +1,16 @@
+{
+  "name": "btc-pro-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "~4.14.1",
+    "@playwright/test": "~1.65.2",
+    "@types/node": "^26.6.11",
+    "trading-signals": "^8.4.1",
+    "typescript": "~6.0.3"
+  }
+}

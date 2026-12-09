@@ -20,14 +20,18 @@ export function staleLabel(lastUpdatedAt: number | null): string {
   return lastUpdatedAt === null ? 'Stale' : `Stale — last updated ${formatLocalTime(lastUpdatedAt)}`;
 }
 
+function staleReading(lastUpdatedAt: number | null): DataStatusReading {
+  return { status: 'Stale', label: staleLabel(lastUpdatedAt), lastUpdatedAt };
+}
+
 export function deriveDataStatus(input: DataStatusInput, now: number): DataStatusReading {
-  const lastUpdatedAt = input.priceUpdatedAt ?? input.cacheWrittenAt;
+  const { cacheOnly } = input.history;
+  const lastUpdatedAt = cacheOnly ? input.cacheWrittenAt : (input.priceUpdatedAt ?? input.cacheWrittenAt);
   if (input.history.offline) return reading('Offline', lastUpdatedAt);
   const reference = input.priceUpdatedAt ?? input.startedAt;
-  if (reference !== null && now - reference > STALE_AFTER_MS) {
-    return { status: 'Stale', label: staleLabel(lastUpdatedAt), lastUpdatedAt };
-  }
+  if (reference !== null && now - reference > STALE_AFTER_MS) return staleReading(lastUpdatedAt);
   if (input.feed.firstLiveAt === null) return reading('Connecting', lastUpdatedAt);
+  if (cacheOnly) return staleReading(lastUpdatedAt);
   if (input.feed.stream === 'live') return reading('Live', lastUpdatedAt);
   if (input.feed.deliveredSinceDrop) return reading('Polling', lastUpdatedAt);
   return reading('Reconnecting', lastUpdatedAt);

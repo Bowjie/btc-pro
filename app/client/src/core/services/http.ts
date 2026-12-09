@@ -8,7 +8,7 @@ export class SourceError extends Error {
   }
 }
 
-export const FEED_TIMEOUT_MS = 30_000;
+export const REQUEST_TIMEOUT_MS = 30_000;
 
 export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';

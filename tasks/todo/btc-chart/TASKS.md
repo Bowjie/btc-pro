@@ -54,7 +54,8 @@ Full text: `docs/project-requirements.md` §3, §4, §6, §7, §8.3, §10; CR
 - [x] 00 — Chart with live data (`00-chart-live-data.md`) — `frontend`
 - [x] 01 — Indicators (`01-indicators.md`) — `frontend`
 - [x] 02 — Confluence and hints (`02-confluence-hints.md`) — `frontend`
-- [ ] 03 — App-wide verification (`03-app-wide-verification.md`) — `qa-engineer`
+- [x] 03 — App-wide verification (`03-app-wide-verification.md`) — `qa-engineer`
+- [ ] 03b — Start script and low fixes (`03b-fix-start-and-lows.md`) — `react-dev`, then `qa-engineer`
 
 ## Dependencies
 
@@ -63,6 +64,8 @@ Full text: `docs/project-requirements.md` §3, §4, §6, §7, §8.3, §10; CR
   indicator rows that 01 builds. 02 also fixes chunk 01's open low findings Q13 and Q14. They were moved to `01b`,
   then folded into 02 by the owner on 2026-12-08.
 - 03 needs 02: it verifies the finished app.
+- 03b needs 03: it comes from the owner's decisions at 03's close (2026-12-09), an `npm start` script and four low
+  fixes.
 - Parallel: inside 01, the calculation engine (`src/core/indicators/`) and the three feed services
   (`src/core/services/`) touch different files and can go to two `frontend` agents at once; the chart and list
   work starts when both are done.

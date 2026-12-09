@@ -6,6 +6,7 @@ export interface HistoryState {
   pagesTotal: number;
   fromCache: boolean;
   offline: boolean;
+  cacheOnly: boolean;
   failedAt: number | null;
 }
 
