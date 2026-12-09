@@ -1,5 +1,5 @@
-import { DAY_SECONDS, utcDayStart, type Candle } from '../../src/core/models/candle.ts';
-import { parseOhlcResponse } from '../../src/core/services/bitstamp-ohlc.ts';
+import { DAY_SECONDS, utcDayStart, type Candle } from '../../src/core/models/candle.js';
+import { parseOhlcResponse } from '../../src/core/services/bitstamp-ohlc.js';
 
 const BITSTAMP_OHLC_URL = 'https://www.bitstamp.net/api/v2/ohlc/btcusd/';
 const UPSTREAM_TIMEOUT_MS = 12_000;

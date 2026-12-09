@@ -1,5 +1,5 @@
-import { DAY_SECONDS, type Candle } from '../models/candle.ts';
-import { SourceError, toNumber } from './http.ts';
+import { DAY_SECONDS, type Candle } from '../models/candle.js';
+import { SourceError, toNumber } from './http.js';
 
 function parseCandle(row: unknown): Candle | null {
   if (typeof row !== 'object' || row === null) return null;
