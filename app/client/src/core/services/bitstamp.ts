@@ -6,6 +6,7 @@ export { SourceError, failureReason, isAbortError };
 const OHLC_URL = 'https://www.bitstamp.net/api/v2/ohlc/btcusd/';
 const STREAM_URL = 'wss://ws.bitstamp.net';
 const TRADE_CHANNEL = 'live_trades_btcusd';
+const USE_BITSTAMP_PROXY = import.meta.env.VITE_BITSTAMP_PROXY === 'true';
 
 export const FIRST_DAILY_CANDLE_TIME = 1_313_625_600;
 export const HISTORY_PAGE_SIZE = 1000;
@@ -50,7 +51,9 @@ export function parseOhlcResponse(body: unknown): Candle[] {
 }
 
 async function requestOhlc(params: Record<string, number>, signal?: AbortSignal): Promise<Candle[]> {
-  const url = new URL(OHLC_URL);
+  const url = USE_BITSTAMP_PROXY
+    ? new URL('/api/bitstamp/ohlc', window.location.origin)
+    : new URL(OHLC_URL);
   url.searchParams.set('step', String(DAY_SECONDS));
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
   const response = await requestOk(url, signal, REQUEST_TIMEOUT_MS);
@@ -305,9 +308,11 @@ export function startLiveFeed(handlers: LiveFeedHandlers): LiveFeed {
     subscribeTimer = undefined;
     resetIdle(target);
     clearInterval(heartbeatTimer);
-    heartbeatTimer = setInterval(() => {
-      if (socket === target && target.readyState === WebSocket.OPEN) target.send(JSON.stringify({ event: 'bts:heartbeat' }));
-    }, HEARTBEAT_INTERVAL_MS);
+    if (!USE_BITSTAMP_PROXY) {
+      heartbeatTimer = setInterval(() => {
+        if (socket === target && target.readyState === WebSocket.OPEN) target.send(JSON.stringify({ event: 'bts:heartbeat' }));
+      }, HEARTBEAT_INTERVAL_MS);
+    }
     downSince = null;
     attempt = 0;
     clearPolling();
@@ -347,7 +352,7 @@ export function startLiveFeed(handlers: LiveFeedHandlers): LiveFeed {
     downSince ??= Date.now();
     let target: WebSocket;
     try {
-      target = new WebSocket(STREAM_URL);
+      target = new WebSocket(USE_BITSTAMP_PROXY ? '/api/bitstamp/trades' : STREAM_URL);
     } catch {
       handleDown('no response', false);
       return;
@@ -360,7 +365,9 @@ export function startLiveFeed(handlers: LiveFeedHandlers): LiveFeed {
     target.onopen = () => {
       if (socket !== target) return;
       socketOpened = true;
-      target.send(JSON.stringify({ event: 'bts:subscribe', data: { channel: TRADE_CHANNEL } }));
+      if (!USE_BITSTAMP_PROXY) {
+        target.send(JSON.stringify({ event: 'bts:subscribe', data: { channel: TRADE_CHANNEL } }));
+      }
     };
     target.onmessage = (event: MessageEvent) => {
       if (socket === target) handleMessage(target, event.data);
