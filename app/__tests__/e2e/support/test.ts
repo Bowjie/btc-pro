@@ -89,8 +89,9 @@ export class PageProblems {
   }
 
   expectNone(options: { ignore?: readonly RegExp[] } = {}): void {
-    const errors = this.errors(options);
-    expect(errors, `console errors and page errors:\n${errors.map((entry) => `${entry.kind}: ${entry.text}`).join('\n')}`).toEqual([]);
+    const ignore = options.ignore ?? [];
+    const errors = [...this.errors(options), ...this.windowErrors().filter((entry) => !ignore.some((pattern) => pattern.test(entry.text)))];
+    expect(errors, `console errors, page errors and window errors:\n${errors.map((entry) => `${entry.kind}: ${entry.text}`).join('\n')}`).toEqual([]);
   }
 }
 
@@ -98,6 +99,7 @@ export interface E2EOptions {
   clockTime: ClockTime | null;
   asOf: string | null;
   liveNetwork: boolean;
+  liveSocket: boolean;
 }
 
 export interface E2EFixtures {
@@ -117,10 +119,12 @@ export const test = base.extend<E2EFixtures & E2EOptions>({
   clockTime: [FIXTURE_CAPTURED_AT, { option: true }],
   asOf: [null, { option: true }],
   liveNetwork: [false, { option: true }],
+  liveSocket: [false, { option: true }],
 
   sources: [
-    async ({ context, clockTime, asOf, liveNetwork }, use, testInfo) => {
+    async ({ context, clockTime, asOf, liveNetwork, liveSocket }, use, testInfo) => {
       if (liveNetwork && !testInfo.tags.includes('@live')) throw new Error('liveNetwork: true is only allowed in tests tagged @live');
+      if (liveSocket && !testInfo.tags.includes('@live')) throw new Error('liveSocket: true is only allowed in tests tagged @live');
       const sources = new Sources(context, { asOf: asOf ?? utcDayOf(clockTime ?? Date.now()) });
       if (!liveNetwork) await sources.install();
       await use(sources);
@@ -136,9 +140,9 @@ export const test = base.extend<E2EFixtures & E2EOptions>({
   ],
 
   ws: [
-    async ({ context, page, liveNetwork }, use, testInfo) => {
+    async ({ context, page, liveNetwork, liveSocket }, use, testInfo) => {
       const socket = new BitstampSocket(context);
-      if (!liveNetwork) await socket.install();
+      if (!liveNetwork && !liveSocket) await socket.install();
       socket.bindPage(page);
       await use(socket);
       if (testInfo.status !== testInfo.expectedStatus) {

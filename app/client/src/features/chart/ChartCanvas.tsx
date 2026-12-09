@@ -19,9 +19,10 @@ import { useEffect, useRef, type Ref } from 'react';
 import type { Candle } from '../../core/models/candle';
 import type { Timeframe } from '../../core/models/timeframe';
 import { ResetIcon } from '../../shared/components/ResetIcon';
+import { loadAxisFont, resolveAxisFont } from './axis-font';
 import { createChartHandle, priceFormatFor, type ChartHandleInternal } from './chart-handle';
 import styles from './ChartCanvas.module.css';
-import { readToken, readTokenNumber, resolveColor } from './css-tokens';
+import { readTokenNumber, resolveColor } from './css-tokens';
 import { formatCandleDate } from './format';
 import { useChartHandleStore } from './useChartHandleStore';
 import { useChartSettings } from './useChartSettings';
@@ -58,7 +59,7 @@ function timeFormatter(timeframe: Timeframe) {
   return (time: Time) => (typeof time === 'number' ? formatCandleDate(time, timeframe) : String(time));
 }
 
-function chartOptions(timeframe: Timeframe): DeepPartial<ChartOptions> {
+function chartOptions(timeframe: Timeframe, fontFamily: string): DeepPartial<ChartOptions> {
   const crosshairLine = {
     color: resolveColor('--color-text-muted', CROSSHAIR_OPACITY),
     width: 1 as const,
@@ -66,12 +67,11 @@ function chartOptions(timeframe: Timeframe): DeepPartial<ChartOptions> {
     labelBackgroundColor: resolveColor('--color-surface-hover'),
   };
   return {
-    autoSize: true,
     layout: {
       background: { type: ColorType.Solid, color: resolveColor('--color-surface-chart') },
       textColor: resolveColor('--color-text-muted'),
       fontSize: readTokenNumber('--font-size-2xs'),
-      fontFamily: readToken('--font-sans'),
+      ...(fontFamily ? { fontFamily } : {}),
       attributionLogo: true,
       panes: {
         separatorColor: resolveColor('--color-border-subtle'),
@@ -160,7 +160,8 @@ export function ChartCanvas({ ref }: ChartCanvasProps) {
     const card = container?.parentElement;
     if (!container || !card) return;
     const initial = settingsRef.current;
-    const chart = createChart(container, chartOptions(initial.timeframe));
+    const axisFont = resolveAxisFont();
+    const chart = createChart(container, chartOptions(initial.timeframe, axisFont.initialFamily));
     const candleUp = resolveColor('--color-up');
     const candleDown = resolveColor('--color-down');
     const candleSeries = chart.addSeries(
@@ -193,6 +194,11 @@ export function ChartCanvas({ ref }: ChartCanvasProps) {
         bottom: resetButton.offsetTop + resetButton.offsetHeight,
       });
     };
+    const containerObserver = new ResizeObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (entry) chart.resize(entry.contentRect.width, entry.contentRect.height);
+    });
+    containerObserver.observe(container);
     const resetButtonObserver = new ResizeObserver(reportResetButton);
     if (resetButton) resetButtonObserver.observe(resetButton);
     const syncLayout = () => {
@@ -241,13 +247,16 @@ export function ChartCanvas({ ref }: ChartCanvasProps) {
     handleStore.set(handle);
 
     let active = true;
-    document.fonts?.ready.then(() => {
-      if (active) chart.applyOptions({ layout: { fontFamily: readToken('--font-sans') } });
-    });
+    if (!axisFont.loaded) {
+      loadAxisFont(axisFont).then(() => {
+        if (active) chart.applyOptions({ layout: { fontFamily: axisFont.family } });
+      });
+    }
 
     return () => {
       active = false;
       cancelAnimationFrame(layoutFrameRef.current);
+      containerObserver.disconnect();
       resetButtonObserver.disconnect();
       if (handleStore.get() === handle) handleStore.set(null);
       handle.dispose();
@@ -315,12 +324,12 @@ export function ChartCanvas({ ref }: ChartCanvasProps) {
       aria-label={`BTC/USD candlestick chart, ${timeframe}`}
       data-component="features/chart/ChartCanvas"
     >
-      <div ref={containerRef} className={styles.canvas} data-component="features/chart/PricePane" />
-      <ValueLegend timeframe={timeframe} candles={candles} />
       <button ref={resetButtonRef} type="button" className={styles.resetView} onClick={resetView}>
         <ResetIcon />
         Reset view
       </button>
+      <div ref={containerRef} className={styles.canvas} data-component="features/chart/PricePane" />
+      <ValueLegend timeframe={timeframe} candles={candles} />
       <span className={styles.utc} aria-hidden="true">
         UTC
       </span>

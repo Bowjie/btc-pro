@@ -49,12 +49,22 @@ export default defineConfig({
       testMatch: ['**/smoke.spec.ts', '**/viewport.spec.ts'],
     },
   ],
-  webServer: {
-    command: 'npm --prefix ../../client run dev',
-    url: 'http://localhost:5173',
-    reuseExistingServer: true,
-    timeout: 120_000,
-    stdout: 'ignore',
-    stderr: 'pipe',
-  },
+  webServer: [
+    {
+      command: 'npm --prefix ../../client run dev',
+      url: 'http://localhost:5173',
+      reuseExistingServer: true,
+      timeout: 120_000,
+      stdout: 'ignore',
+      stderr: 'pipe',
+    },
+    {
+      command: 'npm --prefix ../../client start',
+      url: 'http://localhost:4173',
+      reuseExistingServer: true,
+      timeout: 300_000,
+      stdout: 'ignore',
+      stderr: 'pipe',
+    },
+  ],
 });

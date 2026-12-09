@@ -115,6 +115,7 @@ export class Sources {
   private readonly blocked: BlockedRequest[] = [];
   private readonly hung: HungRequest[] = [];
   private readonly overrides = new Map<number, Candle>();
+  private fearGreedLatest: { value: number; classification: string } | null = null;
   private asOfDay: number;
   private blockHeight: number;
   private installed = false;
@@ -185,6 +186,10 @@ export class Sources {
 
   clearOverrides(): void {
     this.overrides.clear();
+  }
+
+  setFearGreedLatest(latest: { value: number; classification: string } | null): void {
+    this.fearGreedLatest = latest;
   }
 
   candles(): Candle[] {
@@ -296,6 +301,9 @@ export class Sources {
     const body = fixtureFearGreed();
     const asOf = this.asOfDay;
     const data = body.data.filter((row) => Number(row.timestamp) <= asOf);
+    const latest = this.fearGreedLatest;
+    const first = data[0];
+    if (latest !== null && first !== undefined) data[0] = { ...first, value: String(latest.value), value_classification: latest.classification };
     return JSON.stringify({ ...body, data });
   }
 

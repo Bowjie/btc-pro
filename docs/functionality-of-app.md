@@ -64,7 +64,7 @@ read every area file.
 | CHART-6 | Lower panes | active |
 | CHART-7 | Header with live price | active |
 | CHART-8 | Loading and error states | active |
-| CHART-9 | Attribution and disclaimer | active |
+| CHART-9 | Attribution, disclaimer and layout at 1280 × 800 | active |
 
 ### Indicators (`functionality/indicators.md`)
 
@@ -110,3 +110,4 @@ read every area file.
 | 2026-12-08 | [2026-12-08-ind2-forming-period](change-request/2026-12-08-ind2-forming-period.md) | changed IND-2 |
 | 2026-12-08 | [2026-12-08-soft-ui-and-indicator-hints](change-request/2026-12-08-soft-ui-and-indicator-hints.md) | changed CONF-6 |
 | 2026-12-09 | [2026-12-09-conf6-cycle-indicators](change-request/2026-12-09-conf6-cycle-indicators.md) | changed CONF-6 |
+| 2026-12-09 | [2026-12-09-chart9-layout-1280](change-request/2026-12-09-chart9-layout-1280.md) | changed CHART-9 |

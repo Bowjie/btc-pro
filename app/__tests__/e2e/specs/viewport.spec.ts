@@ -2,8 +2,9 @@ import { fileURLToPath } from 'node:url';
 import type { Page, TestInfo } from '@playwright/test';
 import { INDICATOR_IDS, type AppPage, type IndicatorId, type Timeframe } from '../support/app.ts';
 import { box, clippedText, fmtBox, inside, overlaps, waitForAnimations, type Box } from '../support/a11y-probe.ts';
+import { fastForward } from '../support/clock.ts';
 import { lastFixtureCandle } from '../support/fixture-data.ts';
-import { expect, test } from '../support/test.ts';
+import { EXPECTED_FAILURE_NOISE, expect, test } from '../support/test.ts';
 
 const REGIONS = {
   header: '[data-component="features/chart/ChartHeader"]',
@@ -281,6 +282,176 @@ test.describe('1440 × 900 against the mockup frames', () => {
     await context.close();
     console.log(`[mockup] app ${weekly} | ${daily}\n  frames ${frames.join(' | ')}`);
     testInfo.annotations.push({ type: 'mockup-evidence', description: `compare by eye: app ${weekly} with ${frames[0]}; app ${daily} with ${frames[1]}` });
+    problems.expectNone();
+  });
+});
+
+const EXTREME_PRICE = 900_000;
+const EXTREME_OPEN = 1_000;
+
+interface HeaderPart {
+  box: Box;
+  scrollWidth: number;
+  clientWidth: number;
+  text: string;
+}
+
+interface HeaderMeasure {
+  viewport: { width: number; height: number };
+  document: { scrollWidth: number; clientWidth: number };
+  header: HeaderPart;
+  price: HeaderPart;
+  change: HeaderPart;
+  label: HeaderPart;
+  value: HeaderPart;
+  link: HeaderPart;
+  pill: HeaderPart;
+  controls: { label: string; box: Box }[];
+}
+
+async function measureHeader(page: Page): Promise<HeaderMeasure> {
+  return page.evaluate(() => {
+    const part = (el: Element | null | undefined, name: string) => {
+      if (!(el instanceof HTMLElement)) throw new Error(`measureHeader: ${name} is not on the page`);
+      const r = el.getBoundingClientRect();
+      return { box: { x: r.x, y: r.y, width: r.width, height: r.height }, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, text: (el.textContent ?? '').trim() };
+    };
+    const header = document.querySelector('[data-component="features/chart/ChartHeader"]');
+    const badge = document.querySelector('[data-component="features/indicators/FearGreedBadge"]');
+    const pill = badge?.firstElementChild;
+    const parts = pill ? Array.from(pill.children) : [];
+    const controls = Array.from(header?.querySelectorAll('button') ?? []).map((button) => {
+      const r = button.getBoundingClientRect();
+      return { label: `button "${button.getAttribute('aria-label') ?? (button.textContent ?? '').trim()}"`, box: { x: r.x, y: r.y, width: r.width, height: r.height } };
+    });
+    return {
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      document: { scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth },
+      header: part(header, 'header'),
+      price: part(header?.querySelector('h1 + span'), 'price'),
+      change: part(header?.querySelector('h1 + span + span'), 'change'),
+      label: part(parts[0], 'Fear & Greed label'),
+      value: part(parts[1], 'Fear & Greed value'),
+      link: part(badge?.querySelector('a'), 'alternative.me link'),
+      pill: part(document.querySelector('[aria-label^="Data status:"]'), 'status pill'),
+      controls,
+    };
+  });
+}
+
+function describeHeader(m: HeaderMeasure): string {
+  const line = (name: string, p: HeaderPart) => `${name} "${p.text}" ${fmtBox(p.box)} scroll ${p.scrollWidth}/${p.clientWidth}`;
+  return [
+    `document scrollWidth ${m.document.scrollWidth} clientWidth ${m.document.clientWidth}`,
+    line('header', m.header),
+    line('price', m.price),
+    line('change', m.change),
+    line('label', m.label),
+    line('value', m.value),
+    line('link', m.link),
+    line('status pill', m.pill),
+  ].join('\n  ');
+}
+
+function headerFindings(m: HeaderMeasure): string[] {
+  const out: string[] = [];
+  const view: Box = { x: 0, y: 0, width: m.viewport.width, height: m.viewport.height };
+  if (m.document.scrollWidth > m.document.clientWidth) out.push(`the document scrolls sideways: scrollWidth ${m.document.scrollWidth} > clientWidth ${m.document.clientWidth}`);
+  if (m.header.box.width > m.document.clientWidth + 0.5) out.push(`header width ${m.header.box.width} > page width ${m.document.clientWidth}`);
+  if (m.header.scrollWidth > m.header.clientWidth) out.push(`header content overflows: scrollWidth ${m.header.scrollWidth} > clientWidth ${m.header.clientWidth}`);
+  if (!inside(m.pill.box, view)) out.push(`status pill ${fmtBox(m.pill.box)} is not fully inside the ${view.width} × ${view.height} viewport`);
+  const named = [
+    { label: 'label', box: m.label.box },
+    { label: 'value', box: m.value.box },
+    { label: 'link', box: m.link.box },
+    { label: 'status pill', box: m.pill.box },
+  ];
+  out.push(...pairwiseOverlaps(named));
+  for (const [name, p] of [['value', m.value], ['link', m.link], ['price', m.price], ['change', m.change], ['status pill', m.pill]] as const) {
+    if (p.scrollWidth > p.clientWidth) out.push(`${name} "${p.text}" is cut: scrollWidth ${p.scrollWidth} > clientWidth ${p.clientWidth}`);
+    if (!inside(p.box, m.header.box)) out.push(`${name} ${fmtBox(p.box)} is outside the header ${fmtBox(m.header.box)}`);
+  }
+  if (!(m.label.box.width > 0)) out.push(`label width ${m.label.box.width} is not > 0`);
+  for (const control of m.controls) {
+    for (const [name, p] of [['label', m.label], ['value', m.value], ['link', m.link]] as const) {
+      if (overlaps(control.box, p.box)) out.push(`${control.label} ${fmtBox(control.box)} overlaps the ${name} ${fmtBox(p.box)}`);
+    }
+  }
+  return out;
+}
+
+test.describe('CHART-9 and §7.7: the header at 1280 × 800 with an extreme price and the Stale label', () => {
+  for (const fearGreed of ['extreme-greed', 'unavailable'] as const) {
+    test(`900,000.00 at +89,900.00 %, Stale, Fear & Greed ${fearGreed === 'extreme-greed' ? '88 · Extreme Greed' : 'unavailable'}`, async ({ app, ws, sources, page, shot, problems }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      if (fearGreed === 'extreme-greed') sources.setFearGreedLatest({ value: 88, classification: 'Extreme Greed' });
+      else sources.setMode('alternative-me', 'abort');
+      await goLive(app, ws);
+      const badgeText = fearGreed === 'extreme-greed' ? /^Fear & Greed88 · Extreme Greed/ : /^Fear & Greed unavailable/;
+      await expect(app.fearGreedBadge).toHaveText(badgeText);
+      await app.moveMouseAway();
+
+      const realistic = await measureHeader(page);
+      console.log(`[A2 ${fearGreed} realistic]\n  ${describeHeader(realistic)}`);
+      await shot(`a2-${fearGreed}-realistic`);
+      expect(realistic.label.text).toBe('Fear & Greed');
+      expect(realistic.label.scrollWidth, `the label is not truncated at a realistic price (${realistic.label.scrollWidth} > ${realistic.label.clientWidth})`).toBeLessThanOrEqual(realistic.label.clientWidth);
+      expect(headerFindings(realistic)).toEqual([]);
+
+      const forming = sources.formingCandle();
+      sources.overrideCandle({ ...forming, open: EXTREME_OPEN, high: EXTREME_PRICE, low: EXTREME_OPEN, close: EXTREME_PRICE });
+      await app.reload();
+      await ws.waitForSubscription({ count: 2 });
+      await expect(app.headerPrice).toHaveText('900,000.00');
+      await expect(app.headerChange).toHaveText('+899,000.00 (+89,900.00%)');
+      await fastForward(page, 61_000);
+      await app.waitForStatus(/Stale — last updated \S/);
+      await expect(app.fearGreedBadge).toHaveText(badgeText);
+      await app.moveMouseAway();
+
+      const extreme = await measureHeader(page);
+      console.log(`[A2 ${fearGreed} extreme] status "${await app.statusLabel()}"\n  ${describeHeader(extreme)}`);
+      await shot(`a2-${fearGreed}-extreme`);
+      expect(extreme.price.text).toBe('900,000.00');
+      expect(headerFindings(extreme)).toEqual([]);
+      problems.expectNone({ ignore: fearGreed === 'unavailable' ? EXPECTED_FAILURE_NOISE : [] });
+    });
+  }
+});
+
+test.describe('No "ResizeObserver loop" window error', () => {
+  test('on load on 1D, 1W and 1M, and on a resize from 1440 to 1280 wide', async ({ app, ws, page, problems }) => {
+    const settle = () => page.waitForTimeout(1_500);
+    const seen: string[] = [];
+    const take = (where: string) => {
+      seen.push(...problems.windowErrors().map((entry) => `${where}: ${entry.text}`));
+      problems.clear();
+    };
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await goLive(app, ws);
+    await settle();
+    take('load 1D');
+    for (const timeframe of ['1W', '1M'] as const) {
+      await app.setTimeframe(timeframe);
+      await app.reload();
+      await expect(app.timeframeButton(timeframe)).toHaveAttribute('aria-pressed', 'true');
+      await settle();
+      take(`load ${timeframe}`);
+    }
+    await app.setTimeframe('1D');
+    await app.reload();
+    await settle();
+    take('load 1D at 1440 wide');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(1280);
+    await settle();
+    take('resize 1440 → 1280');
+    console.log(`[ResizeObserver] window errors: ${seen.length === 0 ? 'none' : seen.join(' | ')}`);
+    expect(seen).toEqual([]);
+
+    await page.evaluate(() => window.dispatchEvent(new ErrorEvent('error', { message: 'e2e listener probe' })));
+    await expect.poll(() => problems.windowErrors().map((entry) => entry.text)).toEqual(['e2e listener probe']);
+    problems.clear();
     problems.expectNone();
   });
 });

@@ -149,8 +149,9 @@ Acceptance:
 Edge & error cases:
 - Retry can be pressed repeatedly; a new attempt does not start while one is running.
 
-### CHART-9 — Attribution and disclaimer
+### CHART-9 — Attribution, disclaimer and layout at 1280 × 800
 Source: §4.2
+Changed by: CR 2026-12-09-chart9-layout-1280.md
 Actor / preconditions: the owner; the app is open.
 Behaviour:
 - The chart shows the TradingView attribution logo, which links to tradingview.com.
@@ -161,6 +162,12 @@ Behaviour:
 - The alternative.me credit is repeated beside the Fear & Greed badge or pane (IND-14).
 Acceptance:
 - The attribution logo, each source credit and the disclaimer are visible without scrolling at 1280 × 800.
+- At 1280 × 800 the header, the chart, the confluence panel, the indicator list and the footer do not overlap, and
+  none of them is cut off.
 - Each link opens the named site in a new tab.
 Edge & error cases:
 - The credits and the disclaimer stay visible in the loading and error states.
+- At an extreme price (for example 900,000.00 and +89,900.00 %) with the status "Stale — last updated <time>", the
+  header is no wider than the page at 1280 × 800. Only the words "Fear & Greed" in the badge shrink and end in "…".
+  The Fear & Greed value, the alternative.me credit, the price, the change, the timeframe and scale controls, and the
+  status pill stay whole and do not overlap. At realistic prices nothing is shortened.

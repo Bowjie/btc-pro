@@ -9,7 +9,10 @@ export function FearGreedBadge() {
   return (
     <div className={styles.badge} data-component="features/indicators/FearGreedBadge">
       {status === 'unavailable' ? (
-        <span className={`${styles.pill} ${styles.unavailable}`}>Fear &amp; Greed unavailable</span>
+        <span className={`${styles.pill} ${styles.unavailable}`}>
+          <span className={styles.label}>Fear &amp; Greed</span>
+          <span className={styles.state}>{' unavailable'}</span>
+        </span>
       ) : (
         <span className={styles.pill}>
           <span className={styles.label}>Fear &amp; Greed</span>

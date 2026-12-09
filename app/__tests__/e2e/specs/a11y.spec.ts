@@ -262,8 +262,8 @@ function expectedOrder(badge: RegExp, attribution: RegExp): (string | RegExp)[] 
     /^button "Log"/,
     badge,
     /^button "Data status: Live"/,
-    attribution,
     /^button "Reset view"/,
+    attribution,
     /^button "Reset to defaults"/,
     ...INDICATOR_IDS.flatMap((id) => [`button "About ${NAMES[id]}"`, new RegExp(`^switch "Show ${NAMES[id].replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"`)]),
     /^link "Fear & Greed Index: alternative\.me \(opens in a new tab\)"/,
@@ -395,7 +395,7 @@ test.describe('§7.5 keyboard', () => {
     expect((await focusRing(page))?.ratio ?? 0).toBeGreaterThanOrEqual(3);
     await page.keyboard.press('Tab');
     await expect(app.sourcesPanel).toBeHidden();
-    expect(await focusedLabel(page)).toMatch(/TradingView/i);
+    expect(await focusedLabel(page)).toMatch(/^button "Reset view"/);
     problems.expectNone();
   });
 

@@ -2,8 +2,13 @@
   display: flex;
   align-items: center;
   gap: var(--space-card-pad);
+  min-width: 0;
   height: var(--size-header);
   padding: 0 var(--space-1);
+}
+
+:where(.header > *) {
+  flex: none;
 }
 
 .quote {
@@ -54,4 +59,11 @@
 
 .spacer {
   flex: 1 1 auto;
+}
+
+.badgeSlot {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
 }

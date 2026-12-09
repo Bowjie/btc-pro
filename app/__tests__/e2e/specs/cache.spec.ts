@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { PREFERENCE_KEYS, type AppPage, type IndicatorId, type LegendReading, type ScaleLabel, type Timeframe } from '../support/app.ts';
-import { breakIndexedDb, cacheDigest, corruptCache, pixelDiff, priceAxisStart, stableShot, type CacheCorruption, type IndexedDbBreak } from '../support/cache-tools.ts';
+import { breakIndexedDb, cacheDigest, corruptCache, pixelDiff, priceAxisStart, stableShot, type CacheCorruption, type IndexedDbBreak, type PixelDiff } from '../support/cache-tools.ts';
 import { fixtureCandles, lastFixtureCandle, toUtcDay, type Candle } from '../support/fixture-data.ts';
 import type { Sources } from '../support/sources.ts';
 import { EXPECTED_FAILURE_NOISE, expect, test } from '../support/test.ts';
@@ -10,6 +10,7 @@ const CLOSED_COUNT = fixtureCandles().length - 1;
 const DAILY_DATES = ['2011-08-19', '2014-02-25', '2017-12-17', '2021-11-10', '2026-11-02'];
 const WEEKLY_DATE = '2020-03-12';
 const MONTHLY_DATE = '2017-12-05';
+const WARM_LOADS = 10;
 
 const DEFAULT_SCALE: Record<Timeframe, ScaleLabel> = { '1D': 'Linear', '1W': 'Log', '1M': 'Log' };
 
@@ -138,6 +139,7 @@ test.describe('DATA-3 cache rebuild', () => {
   });
 
   test('a warm load fetches only from the last cached day and shows the same chart', async ({ app, sources, problems, page }, testInfo) => {
+    test.setTimeout(300_000);
     await app.goto();
     await waitForFullCache(app);
     const cold = await cacheDigest(app);
@@ -146,26 +148,42 @@ test.describe('DATA-3 cache rebuild', () => {
     writeFileSync(testInfo.outputPath('chart-cold.png'), shotCold);
     const readingsCold = await readChart(app);
 
-    sources.clearLog();
-    await app.reload();
     const lastCached = lastFixtureCandle().time - 86_400;
-    await expect.poll(() => sources.requests({ source: 'bitstamp', kind: 'history-page' }).length).toBe(1);
-    const warmLog = bitstampLog(sources);
-    testInfo.annotations.push({ type: 'warm-load requests', description: JSON.stringify(warmLog) });
-    expect(warmLog).toEqual([{ kind: 'history-page', start: lastCached, limit: 1000 }]);
-    await expect.poll(async () => Number((await cacheDigest(app)).writtenAt)).toBeGreaterThan(Number(cold.writtenAt));
-    expect((await cacheDigest(app)).sha256).toBe(cold.sha256);
-
-    await app.moveMouseAway();
-    const shotWarm = await stableShot(app.chart);
-    writeFileSync(testInfo.outputPath('chart-warm.png'), shotWarm);
     const axisX = await priceAxisStart(page);
-    const plot = await pixelDiff(page, shotCold, shotWarm, { toX: axisX });
-    const axis = await pixelDiff(page, shotCold, shotWarm, { fromX: axisX });
-    testInfo.annotations.push({ type: 'screenshot-diff', description: JSON.stringify({ axisX, plot, axis }) });
-    if (axis.differing > 0) testInfo.annotations.push({ type: 'finding', description: `price-axis column differs after a warm load: ${axis.differing} px in ${JSON.stringify(axis.box)}` });
-    expect(plot.sameSize).toBe(true);
-    expect(plot.differing, 'plot area and lower panes, left of the price axis').toBe(0);
+    const warmDiffs: { load: number; axisX: number; plot: PixelDiff; axis: PixelDiff }[] = [];
+    let previousWrite = Number(cold.writtenAt);
+    for (let load = 1; load <= WARM_LOADS; load += 1) {
+      sources.clearLog();
+      await app.reload();
+      await expect.poll(() => sources.requests({ source: 'bitstamp', kind: 'history-page' }).length).toBe(1);
+      const warmLog = bitstampLog(sources);
+      expect(warmLog, `warm load ${load} requests`).toEqual([{ kind: 'history-page', start: lastCached, limit: 1000 }]);
+      await expect.poll(async () => Number((await cacheDigest(app)).writtenAt)).toBeGreaterThan(previousWrite);
+      const digest = await cacheDigest(app);
+      expect(digest.sha256).toBe(cold.sha256);
+      previousWrite = Number(digest.writtenAt);
+
+      await app.moveMouseAway();
+      const shotWarm = await stableShot(app.chart);
+      writeFileSync(testInfo.outputPath(`chart-warm-${load}.png`), shotWarm);
+      const warmAxisX = await priceAxisStart(page);
+      const plot = await pixelDiff(page, shotCold, shotWarm, { toX: axisX });
+      const axis = await pixelDiff(page, shotCold, shotWarm, { fromX: axisX });
+      warmDiffs.push({ load, axisX: warmAxisX, plot, axis });
+    }
+    testInfo.annotations.push({ type: 'screenshot-diff', description: JSON.stringify({ coldAxisX: axisX, warmDiffs }) });
+    console.log(`[A1] cold axisX ${axisX}; warm loads: ${warmDiffs.map((entry) => `#${entry.load} axisX ${entry.axisX} plot ${entry.plot.differing} axis ${entry.axis.differing}`).join('; ')}`);
+    expect(warmDiffs.map((entry) => ({ load: entry.load, axisX: entry.axisX, sameSize: entry.plot.sameSize }))).toEqual(
+      warmDiffs.map((entry) => ({ load: entry.load, axisX, sameSize: true })),
+    );
+    expect(
+      warmDiffs.filter((entry) => entry.plot.differing !== 0).map((entry) => `warm load ${entry.load}: ${entry.plot.differing} px in ${JSON.stringify(entry.plot.box)}`),
+      'plot area and lower panes, left of the price axis',
+    ).toEqual([]);
+    expect(
+      warmDiffs.filter((entry) => entry.axis.differing !== 0).map((entry) => `warm load ${entry.load}: ${entry.axis.differing} px in ${JSON.stringify(entry.axis.box)}`),
+      'price-axis column, cold load against each warm load',
+    ).toEqual([]);
     expect(await readChart(app)).toEqual(readingsCold);
     expect(sources.requests({ source: 'bitstamp' })).toHaveLength(1);
 

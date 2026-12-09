@@ -38,7 +38,7 @@ export function ChartHeader({ badgeSlot, statusSlot }: ChartHeaderProps) {
       <TimeframeSwitch value={timeframe} onChange={setTimeframe} />
       <ScaleControl value={priceScale} onChange={(scale) => setPriceScale(timeframe, scale)} />
       <div className={styles.spacer} />
-      {badgeSlot}
+      {badgeSlot ? <div className={styles.badgeSlot}>{badgeSlot}</div> : null}
       {statusSlot}
     </header>
   );

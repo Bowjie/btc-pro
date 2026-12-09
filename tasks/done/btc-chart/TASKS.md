@@ -55,7 +55,7 @@ Full text: `docs/project-requirements.md` §3, §4, §6, §7, §8.3, §10; CR
 - [x] 01 — Indicators (`01-indicators.md`) — `frontend`
 - [x] 02 — Confluence and hints (`02-confluence-hints.md`) — `frontend`
 - [x] 03 — App-wide verification (`03-app-wide-verification.md`) — `qa-engineer`
-- [ ] 03b — Start script and low fixes (`03b-fix-start-and-lows.md`) — `react-dev`, then `qa-engineer`
+- [x] 03b — Start script and low fixes (`03b-fix-start-and-lows.md`) — `react-dev`, then `qa-engineer`
 
 ## Dependencies
 
