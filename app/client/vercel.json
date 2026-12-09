@@ -1,10 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "VITE_BITSTAMP_PROXY=true npm run build",
-  "rewrites": [
-    {
-      "source": "/api/bitstamp/ohlc",
-      "destination": "https://www.bitstamp.net/api/v2/ohlc/btcusd/"
+  "functions": {
+    "api/bitstamp/ohlc.ts": {
+      "supportsCancellation": true
     }
-  ]
+  }
 }

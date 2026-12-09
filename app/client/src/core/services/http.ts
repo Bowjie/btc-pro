@@ -35,10 +35,15 @@ export function toNumber(value: unknown): number {
   return Number.NaN;
 }
 
-export async function requestOk(url: string | URL, signal?: AbortSignal, timeoutMs?: number): Promise<Response> {
+export async function requestOk(
+  url: string | URL,
+  signal?: AbortSignal,
+  timeoutMs?: number,
+  cache: 'default' | 'no-store' = 'no-store',
+): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(url, { signal: withTimeout(signal, timeoutMs), cache: 'no-store' });
+    response = await fetch(url, { signal: withTimeout(signal, timeoutMs), cache });
   } catch (error) {
     if (isAbortError(error)) throw error;
     throw new SourceError('no response');

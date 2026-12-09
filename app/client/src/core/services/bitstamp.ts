@@ -1,6 +1,8 @@
 import { DAY_SECONDS, utcDayStart, type Candle, type Trade } from '../models/candle';
+import { parseOhlcResponse } from './bitstamp-ohlc';
 import { REQUEST_TIMEOUT_MS, SourceError, failureReason, isAbortError, readJson, requestOk, toNumber } from './http';
 
+export { parseOhlcResponse };
 export { SourceError, failureReason, isAbortError };
 
 const OHLC_URL = 'https://www.bitstamp.net/api/v2/ohlc/btcusd/';
@@ -19,44 +21,13 @@ const SUBSCRIBE_TIMEOUT_MS = 10_000;
 const IDLE_TIMEOUT_MS = 60_000;
 const HEARTBEAT_INTERVAL_MS = 30_000;
 
-function parseCandle(row: unknown): Candle | null {
-  if (typeof row !== 'object' || row === null) return null;
-  const record = row as Record<string, unknown>;
-  const candle: Candle = {
-    time: toNumber(record.timestamp),
-    open: toNumber(record.open),
-    high: toNumber(record.high),
-    low: toNumber(record.low),
-    close: toNumber(record.close),
-    volume: toNumber(record.volume),
-  };
-  const finite = Object.values(candle).every((value) => Number.isFinite(value));
-  if (!finite) return null;
-  if (!Number.isInteger(candle.time) || candle.time % DAY_SECONDS !== 0) return null;
-  if (candle.open <= 0 || candle.high <= 0 || candle.low <= 0 || candle.close <= 0 || candle.volume < 0) return null;
-  if (candle.high < candle.low) return null;
-  return candle;
-}
-
-export function parseOhlcResponse(body: unknown): Candle[] {
-  const data = typeof body === 'object' && body !== null ? (body as Record<string, unknown>).data : undefined;
-  const rows = typeof data === 'object' && data !== null ? (data as Record<string, unknown>).ohlc : undefined;
-  if (!Array.isArray(rows)) throw new SourceError('unreadable response');
-  const byTime = new Map<number, Candle>();
-  for (const row of rows) {
-    const candle = parseCandle(row);
-    if (candle) byTime.set(candle.time, candle);
-  }
-  return [...byTime.values()].sort((a, b) => a.time - b.time);
-}
-
 async function requestOhlc(params: Record<string, number>, signal?: AbortSignal): Promise<Candle[]> {
   const url = USE_BITSTAMP_PROXY
     ? new URL('/api/bitstamp/ohlc', window.location.origin)
     : new URL(OHLC_URL);
   url.searchParams.set('step', String(DAY_SECONDS));
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
-  const response = await requestOk(url, signal, REQUEST_TIMEOUT_MS);
+  const response = await requestOk(url, signal, REQUEST_TIMEOUT_MS, USE_BITSTAMP_PROXY ? 'default' : 'no-store');
   const body = await readJson(response);
   return parseOhlcResponse(body);
 }
@@ -99,8 +70,9 @@ async function fetchPageWithRetry(start: number, options: HistoryRequestOptions,
       return await requestOhlc({ limit: HISTORY_PAGE_SIZE, start }, signal);
     } catch (error) {
       if (isAbortError(error)) throw error;
-      if (attempt >= PAGE_RETRY_DELAYS_MS.length) throw error;
-      options.onRetry?.(start, attempt + 1, failureReason(error));
+      const reason = failureReason(error);
+      if (reason === 'HTTP 403' || reason === 'HTTP 429' || attempt >= PAGE_RETRY_DELAYS_MS.length) throw error;
+      options.onRetry?.(start, attempt + 1, reason);
       await wait(PAGE_RETRY_DELAYS_MS[attempt], signal);
     }
   }
@@ -113,15 +85,21 @@ export async function fetchDailyHistory(from: number, options: HistoryRequestOpt
   options.signal?.addEventListener('abort', forwardAbort, { once: true });
   let loaded = 0;
   options.onProgress?.(0, starts.length);
+  const loadPage = async (start: number) => {
+    const page = await fetchPageWithRetry(start, options, controller.signal);
+    loaded += 1;
+    options.onProgress?.(loaded, starts.length);
+    return page;
+  };
   try {
-    const pages = await Promise.all(
-      starts.map(async (start) => {
-        const page = await fetchPageWithRetry(start, options, controller.signal);
-        loaded += 1;
-        options.onProgress?.(loaded, starts.length);
-        return page;
-      }),
-    );
+    let pages: Candle[][];
+    if (USE_BITSTAMP_PROXY) {
+      const firstPage = await loadPage(starts[0]);
+      if (firstPage.length === 0) return [];
+      pages = [firstPage, ...await Promise.all(starts.slice(1).map(loadPage))];
+    } else {
+      pages = await Promise.all(starts.map(loadPage));
+    }
     const candles: Candle[] = [];
     for (const page of pages) {
       if (page.length === 0) break;
